@@ -662,6 +662,71 @@ is one. See `?as_param_var_matrix` for every accepted form.
     inside its window contributes the `na_value` (999 by default) to every fit,
     which swamps the real objective. Check the counts as above.
 
+## Custom objectives with PEST++
+
+The calibrations above score observed-versus-modelled pairs for each variable.
+Some objectives do not fit that form: a signature of the whole simulated record
+(an annual minimum, an accumulation rate, an event statistic) or a term that
+depends on the parameters alone (a prior on a derived flux). With PEST++ you can
+supply your own objective using `create_pest_control(obj_mode = "custom")`.
+
+Each forward run calls `obj_fun(aeme, param)` once. `aeme` is the model object
+after the run and `param` is the parameter table holding that run's values.
+`obj_fun` returns a named numeric vector with one value per name in `obj_names`.
+Each term becomes a PEST observation with a target of `0`, so return
+standardised residuals (0 is a perfect fit). Terms are weighted by `obj_weights`
+and grouped by `obj_groups`, and the run's `fit` is the weighted sum of squares.
+
+Here we match the annual minimum surface temperature to a target of 6 degrees C
+(with a tolerance of 0.5 degrees C) and add a weak prior on `light/Kw`:
+
+```{r custom-objective-fun, eval = FALSE}
+obj_fun <- function(aeme, param) {
+  # Runs in a fresh R process on each PEST++ agent, so load packages here.
+  library(AEME)
+
+  temp <- AEME::get_var(aeme = aeme, var_sim = "HYD_temp", model = "glm_aed")
+  surf <- temp[temp$depth <= 1, ]
+  annual_min <- min(tapply(surf$value, format(surf$Date, "%Y"), min),
+                    na.rm = TRUE)
+
+  kw <- param$value[param$name == "light/Kw" & param$model == "glm_aed"]
+
+  c(min_temp = (annual_min - 6) / 0.5,
+    kw_prior = (kw - 0.4) / 0.2)
+}
+```
+
+`obj_fun` is serialised with its enclosing environment and runs in a fresh R
+process on each agent, so keep it self-contained: load packages inside it and
+refer to any helper files by absolute path. If it errors, or returns a missing
+or non-finite term, the run fails and PEST++ drops that realisation.
+
+Pass the function and the term names to `create_pest_control()`, then call
+`calib_aeme()` as usual. `vars_sim`, `FUN_list` and `weights` are not used for
+scoring, and `noise_sd`, if given, is keyed by the `obj_names`:
+
+```{r custom-objective-calib, eval = FALSE}
+install_pest()
+
+ctrl_custom <- create_pest_control(
+  exe = "pestpp-ies", noptmax = 3, ies_num_reals = 30, ncore = 2,
+  obj_mode = "custom", obj_fun = obj_fun,
+  obj_names = c("min_temp", "kw_prior"), obj_weights = c(1, 0.5))
+
+param_sub <- aeme_parameters[aeme_parameters$name %in% c(
+  "light/Kw", "mixing/coef_mix_conv", "mixing/coef_wind_stir"), ]
+
+calib_custom <- calib_aeme(aeme = aeme, path = path, param = param_sub,
+                           model = model, ctrl = ctrl_custom)
+```
+
+The run log and results carry one column per term, so you can see how each
+contributes to the fit. A `log = TRUE` parameter whose whole range is negative,
+such as a sediment oxygen demand written as a negative rate, is now
+log-transformed by its magnitude, so it can be calibrated in PEST++ like any
+other log parameter.
+
 ## Other calibration approaches
 
 The workflow above uses the built-in differential-evolution engine. `aemetools`
