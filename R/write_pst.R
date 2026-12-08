@@ -33,7 +33,12 @@
 #'
 #' @return A dataframe with columns `parnme`, `partrans`, `parchglim`,
 #'   `parval1`, `parlbnd`, `parubnd`, `pargp`, `scale`, `offset`, `dercom`,
-#'   carrying a `map` attribute (a dataframe of `parnme`/`name_full`/`model`).
+#'   carrying a `map` attribute (a dataframe of `parnme`/`name_full`/`model`/
+#'   `file`/`sign`). A log parameter whose whole range is negative is held in
+#'   PEST by its magnitude (`parval1 = -value`, bounds `[-max, -min]`,
+#'   `partrans = "log"`) with `sign = -1`; every value read back from a PEST
+#'   file is multiplied by `sign`, so the model and the results always see
+#'   the signed value.
 #' @export
 pest_param_table <- function(param, transform = TRUE) {
 
@@ -70,32 +75,45 @@ pest_param_table <- function(param, transform = TRUE) {
     rep(FALSE, nrow(param))
   }
   log_req[is.na(log_req)] <- FALSE
-  log_ok <- log_req & param$min > 0 & !is_fixed
+  # A log parameter whose whole range is negative (a sink written as a
+  # negative rate, e.g. a sediment oxygen demand) is log-transformed by its
+  # magnitude: PEST estimates -value on [-max, -min], and `sign = -1` in the
+  # parameter map turns it back wherever a value goes to the model or comes
+  # back from a PEST file (.pest_to_model()).
+  neg_log <- log_req & !is_fixed & !is.na(param$max) & param$max < 0
+  sgn <- ifelse(neg_log, -1, 1)
+  log_ok <- log_req & !is_fixed & (param$min > 0 | neg_log)
+  log_ok[is.na(log_ok)] <- FALSE
   if (any(log_req & !log_ok & !is_fixed)) {
     AEME::cli_safe(
-      paste0("Log transform dropped for parameters whose lower bound is not ",
-             "positive: {.val ", paste(param$name_full[log_req & !log_ok],
-                                       collapse = ", "), "}"),
+      paste0("Log transform dropped for parameters whose range includes ",
+             "zero: {.val ", paste(param$name_full[log_req & !log_ok],
+                                   collapse = ", "), "}"),
       FUN = cli::cli_alert_warning
     )
   }
 
+  # PEST-space value and bounds: the magnitude for a negative log parameter.
+  pval <- param$value * sgn
+  pmin_ <- ifelse(neg_log, -param$max, param$min)
+  pmax_ <- ifelse(neg_log, -param$min, param$max)
+
   # PARCHGLIM "factor" limits are undefined for a parameter that is zero or
   # whose range straddles zero, so use "relative" limits for those - and for
   # a fixed parameter, whose range is a single point.
-  straddles <- param$min <= 0 & param$max >= 0
+  straddles <- pmin_ <= 0 & pmax_ >= 0
   parchglim <- ifelse(!is_fixed & (log_ok | !straddles), "factor", "relative")
 
   # PEST ignores the bounds of a fixed parameter but still parses them; keep
   # them equal to the value so the row is self-consistent.
-  parlbnd <- ifelse(is_fixed, param$value, param$min)
-  parubnd <- ifelse(is_fixed, param$value, param$max)
+  parlbnd <- ifelse(is_fixed, pval, pmin_)
+  parubnd <- ifelse(is_fixed, pval, pmax_)
 
   tbl <- data.frame(
     parnme    = parnme,
     partrans  = ifelse(is_fixed, "fixed", ifelse(log_ok, "log", "none")),
     parchglim = parchglim,
-    parval1   = param$value,
+    parval1   = pval,
     parlbnd   = parlbnd,
     parubnd   = parubnd,
     # One PEST parameter group per aemetools group keeps the derivative
@@ -109,8 +127,24 @@ pest_param_table <- function(param, transform = TRUE) {
 
   attr(tbl, "map") <- data.frame(parnme = parnme, name_full = param$name_full,
                                  model = param$model, file = param$file,
-                                 stringsAsFactors = FALSE)
+                                 sign = sgn, stringsAsFactors = FALSE)
   tbl
+}
+
+#' Convert PEST-space parameter values to model values (and back: the map
+#' is its own inverse). `sign` is -1 for a negative-range parameter that
+#' PEST log-transforms by its magnitude (see pest_param_table()), else 1; a
+#' map written before that column existed is all 1.
+#' @param x numeric values, one per `parnme`.
+#' @param parnme the PEST parameter names of `x`.
+#' @param par_map the parameter map (`attr(par_tbl, "map")` or
+#'   `<case>_par_map.csv`).
+#' @noRd
+.pest_to_model <- function(x, parnme, par_map) {
+  if (is.null(par_map) || !"sign" %in% names(par_map)) return(x)
+  s <- par_map$sign[match(parnme, par_map$parnme)]
+  s[is.na(s)] <- 1
+  x * s
 }
 
 #' Build the PEST observation table from an AEME object

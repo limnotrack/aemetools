@@ -167,7 +167,17 @@ write_pest_forward_run <- function(aeme, param, par_tbl, obs_tbl, model,
     par_map = attr(par_tbl, "map"), obs_map = attr(obs_tbl, "map"),
     obsnme = obs_tbl$obsnme, obj_mode = ctrl$obj_mode,
     sa_ctrl = if (is_sa) ctrl["vars_sim"] else NULL,
-    fit_names = if (is_sa) names(ctrl$vars_sim) else calib_fit_names,
+    fit_names = if (is_sa) {
+      names(ctrl$vars_sim)
+    } else if (identical(ctrl$obj_mode, "custom")) {
+      ctrl$obj_names
+    } else {
+      calib_fit_names
+    },
+    # obj_mode = "custom": the caller's objective, serialised with its
+    # enclosing environment, and the term names/weights it is scored by.
+    obj_fun = ctrl$obj_fun, obj_names = ctrl$obj_names,
+    obj_weights = ctrl$obj_weights,
     na_value = ctrl$na_value, timeout = ctrl$timeout, case = ctrl$case,
     # Absolute, so that PANTHER agents running in their own subdirectories
     # all append to the same run-log directory.
@@ -181,11 +191,30 @@ write_pest_forward_run <- function(aeme, param, par_tbl, obs_tbl, model,
   # at the same source tree the calling session is using.
   dev <- requireNamespace("pkgload", quietly = TRUE) &&
     isTRUE(try(pkgload::is_dev_package("aemetools"), silent = TRUE))
+  # The source tree of the loaded aemetools, not pkgload::pkg_path(): that
+  # resolves from the working directory, so a calibration run from inside
+  # another package or project (anything with a DESCRIPTION) would point
+  # every agent at that project instead.
   load_call <- if (dev) {
     sprintf("suppressMessages(pkgload::load_all(%s, quiet = TRUE))",
-            deparse1(pkgload::pkg_path()))
+            deparse1(normalizePath(getNamespaceInfo(asNamespace("aemetools"),
+                                                    "path"), winslash = "/")))
   } else {
     "suppressMessages(library(aemetools))"
+  }
+
+  # Each forward run is a fresh R process, so R options set in this session
+  # do not reach it. Carry AEME.glm_exec (which GLM-AED executable runs)
+  # unless the control overrides it, plus any r_options.
+  ropt <- list()
+  if (!is.null(getOption("AEME.glm_exec"))) {
+    ropt$AEME.glm_exec <- getOption("AEME.glm_exec")
+  }
+  ropt <- utils::modifyList(ropt, as.list(ctrl$r_options %||% list()))
+  opt_line <- if (length(ropt) > 0) {
+    sprintf("options(%s)", deparse1(ropt))
+  } else {
+    character(0)
   }
 
   # PANTHER copies the whole working directory to each agent, so the stub
@@ -199,6 +228,7 @@ write_pest_forward_run <- function(aeme, param, par_tbl, obs_tbl, model,
     # several syntactically broken lines.
     sprintf(".libPaths(%s)", deparse1(.libPaths())),
     load_call,
+    opt_line,
     sprintf("pest_forward_run(payload = \"%s_fwd.rds\")", ctrl$case)
   ), script)
 

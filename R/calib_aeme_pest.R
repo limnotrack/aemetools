@@ -36,6 +36,10 @@ calib_aeme_pest <- function(aeme, param, m, path, lake_dir, vars_sim,
   } else {
     vars_sim
   }
+  # obj_mode = "custom": the run log and results carry one column per term
+  # of the caller's objective, and nothing is matched to observations.
+  is_custom <- identical(ctrl$obj_mode, "custom")
+  if (is_custom) score_names <- ctrl$obj_names
 
   # A relative pest_dir resolves against the working directory - not
   # lake_dir, which may be a scratch/temp build location (e.g. AEME::
@@ -65,7 +69,7 @@ calib_aeme_pest <- function(aeme, param, m, path, lake_dir, vars_sim,
   # Cache the netCDF date/depth indices once, exactly as the built-in
   # methods do, so every forward run skips re-deriving them.
   var_indices <- list()
-  if (any(vars_sim != "LKE_lvlwtr")) {
+  if (!is_custom && any(vars_sim != "LKE_lvlwtr")) {
     AEME::cli_inform_safe(c("i" = paste0("Extracting indices for {.val ", m,
                                          "} modelled variables [",
                                          format(Sys.time()), "]")))
@@ -99,9 +103,13 @@ calib_aeme_pest <- function(aeme, param, m, path, lake_dir, vars_sim,
 
   # Build the interface ----
   par_tbl <- pest_param_table(param)
-  obs_tbl <- pest_obs_table(aeme = aeme, vars_sim = vars_sim,
-                            weights = weights, obj_mode = ctrl$obj_mode,
-                            var_indices = var_indices, regions = regions)
+  obs_tbl <- if (is_custom) {
+    .pest_custom_obs_table(ctrl)
+  } else {
+    pest_obs_table(aeme = aeme, vars_sim = vars_sim,
+                   weights = weights, obj_mode = ctrl$obj_mode,
+                   var_indices = var_indices, regions = regions)
+  }
 
   # Optionally generate the prior parameter ensemble and the observation
   # (noise) ensemble in R, adding the matching `++ies_*` options to `ctrl`
@@ -169,7 +177,11 @@ calib_aeme_pest <- function(aeme, param, m, path, lake_dir, vars_sim,
   }
 
   ctrl$sim_id <- write_simulation_output(x = res, ctrl = ctrl,
-                                         FUN_list = FUN_list, aeme = aeme,
+                                         FUN_list = if (is_custom) {
+                                           list(obj_fun = ctrl$obj_fun)
+                                         } else {
+                                           FUN_list
+                                         }, aeme = aeme,
                                          model = m, param = param,
                                          append_metadata = TRUE)
 
@@ -254,6 +266,29 @@ read_pest_results <- function(ctrl, param, vars_sim) {
 }
 
 # Internal helpers -------------------------------------------------------
+
+#' Observation table for `obj_mode = "custom"`: one PEST observation per
+#' term of the caller's objective (`ctrl$obj_names`), observed value 0,
+#' weight and group from `ctrl$obj_weights` / `ctrl$obj_groups`. The map
+#' carries the term name as `var_aeme`, so `noise_sd` and the obs-ensemble
+#' readers key on it exactly as they key on a variable in `"fit"` mode.
+#' @noRd
+.pest_custom_obs_table <- function(ctrl) {
+  nm <- ctrl$obj_names
+  obsnme <- sprintf("o%03d", seq_along(nm))
+  tbl <- data.frame(
+    obsnme = obsnme,
+    obsval = 0,
+    weight = rep_len(ctrl$obj_weights %||% 1, length(nm)),
+    obgnme = .pest_safe_name(rep_len(ctrl$obj_groups %||% "custom",
+                                     length(nm))),
+    stringsAsFactors = FALSE
+  )
+  attr(tbl, "map") <- data.frame(obsnme = obsnme, region = nm, var_aeme = nm,
+                                 Date = as.Date(NA), depth = NA_real_,
+                                 stringsAsFactors = FALSE)
+  tbl
+}
 
 #' @noRd
 .pest_is_abs <- function(p) grepl("^(/|~|[A-Za-z]:)", p)
@@ -345,6 +380,8 @@ read_pest_results <- function(ctrl, param, vars_sim) {
   # Rename the source ensemble's p### columns to name_full; drop any it has
   # no mapping for.
   src_cols <- setdiff(names(src), real_col)
+  # To model values: the source may hold some parameters by magnitude.
+  for (cl in src_cols) src[[cl]] <- .pest_to_model(src[[cl]], cl, smap)
   src_nf <- smap$name_full[match(src_cols, smap$parnme)]
   keep <- !is.na(src_nf)
   src <- src[, c(real_col, src_cols[keep]), drop = FALSE]
@@ -375,7 +412,9 @@ read_pest_results <- function(ctrl, param, vars_sim) {
   out <- data.frame(real_name = as.character(seq_len(nkeep) - 1L),
                     check.names = FALSE, stringsAsFactors = FALSE)
   for (nf in carried) {
-    out[[pmap$parnme[match(nf, pmap$name_full)]]] <- src[[nf]]
+    pn <- pmap$parnme[match(nf, pmap$name_full)]
+    # ...and back to this run's PEST space.
+    out[[pn]] <- .pest_to_model(src[[nf]], pn, pmap)
   }
   # Held parameters: their constant, repeated.
   for (pn in par_tbl$parnme[is_fixed_pn]) {
@@ -716,6 +755,7 @@ read_pest_results <- function(ctrl, param, vars_sim) {
   if (is.null(ens)) return(NULL)
   cols <- par_map$parnme[par_map$parnme %in% names(ens)]
   if (length(cols) != nrow(param)) return(NULL)
+  for (cl in cols) ens[[cl]] <- .pest_to_model(ens[[cl]], cl, par_map)
   names(ens)[match(cols, names(ens))] <-
     par_map$name_full[match(cols, par_map$parnme)]
   ens

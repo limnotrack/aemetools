@@ -70,6 +70,8 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
 
     if (identical(p$obj_mode, "sa")) {
       .pest_run_sa(p = p, param = param, path = path)
+    } else if (identical(p$obj_mode, "custom")) {
+      .pest_run_custom(p = p, param = param, path = path)
     } else if (identical(p$obj_mode, "fit")) {
       .pest_run_fit(p = p, param = param, path = path)
     } else {
@@ -151,7 +153,9 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
   dir.create(p$log_dir, recursive = TRUE, showWarnings = FALSE)
 
   pars <- utils::read.csv(par_file, stringsAsFactors = FALSE)
-  vals <- stats::setNames(as.list(pars$value), trimws(pars$parnme))
+  pn <- trimws(pars$parnme)
+  vals <- stats::setNames(as.list(.pest_to_model(pars$value, pn, p$par_map)),
+                          pn)
   names(vals) <- p$par_map$name_full[match(names(vals), p$par_map$parnme)]
 
   # A sensitivity run logs one column per names(ctrl$vars_sim) sub-region;
@@ -163,6 +167,11 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
   total <- if (any(!is.finite(unlist(fits))) ||
                any(unlist(fits) == p$na_value)) {
     p$na_value
+  } else if (identical(p$obj_mode, "custom")) {
+    # The terms are residuals against a zero target, so the run's fit is
+    # PEST's own objective: the weighted sum of squares.
+    w <- rep_len(p$obj_weights %||% 1, length(fits))
+    sum((w * unlist(fits))^2)
   } else {
     sum(unlist(fits))
   }
@@ -197,6 +206,7 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
     stop("PEST parameter file is missing values for: ",
          paste(vals$parnme[is.na(vals$value)], collapse = ", "))
   }
+  vals$value <- .pest_to_model(vals$value, vals$parnme, par_map)
 
   idx <- match(param$name_full, vals$name_full)
   param$value[!is.na(idx)] <- vals$value[idx[!is.na(idx)]]
@@ -294,6 +304,39 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
   }
 
   structure(comp$model[hit], fits = fits)
+}
+
+#' Custom mode: run the model once and hand its output to the caller's
+#' objective (`p$obj_fun`, see `create_pest_control(obj_mode = "custom")`),
+#' which returns one value per `p$obj_names` term.
+#'
+#' Any failure - the model run, an error in `obj_fun`, a missing term, a
+#' non-finite value - returns NULL (or a vector `pest_forward_run()` rejects),
+#' so no output file is written and PEST++ drops the realisation, exactly as
+#' for a failed model run in the other modes.
+#' @noRd
+.pest_run_custom <- function(p, param, path) {
+
+  res <- run_aeme_param(aeme = p$aeme, param = param, model = p$model,
+                        path = path, model_controls = p$model_controls,
+                        na_value = p$na_value, return_aeme = TRUE,
+                        timeout = p$timeout)
+  if (!inherits(res, "Aeme")) {
+    message("Model run failed (no AEME object returned).")
+    return(NULL)
+  }
+
+  vals <- p$obj_fun(res, param)
+  if (!is.numeric(vals) || is.null(names(vals))) {
+    stop("obj_fun must return a named numeric vector.")
+  }
+  miss <- setdiff(p$obj_names, names(vals))
+  if (length(miss) > 0) {
+    stop("obj_fun returned no value for: ", paste(miss, collapse = ", "))
+  }
+  vals <- vals[p$obj_names]
+  structure(unname(as.numeric(vals)),
+            fits = as.list(stats::setNames(as.numeric(vals), p$obj_names)))
 }
 
 #' Fit mode: one simulated value per variable, being the FUN_list output

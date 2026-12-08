@@ -27,7 +27,12 @@ model configuration and dropped from every PEST table.}
 \value{
 A dataframe with columns \code{parnme}, \code{partrans}, \code{parchglim},
 \code{parval1}, \code{parlbnd}, \code{parubnd}, \code{pargp}, \code{scale}, \code{offset}, \code{dercom},
-carrying a \code{map} attribute (a dataframe of \code{parnme}/\code{name_full}/\code{model}).
+carrying a \code{map} attribute (a dataframe of \code{parnme}/\code{name_full}/\code{model}/
+\code{file}/\code{sign}). A log parameter whose whole range is negative is held in
+PEST by its magnitude (\code{parval1 = -value}, bounds \verb{[-max, -min]},
+\code{partrans = "log"}) with \code{sign = -1}; every value read back from a PEST
+file is multiplied by \code{sign}, so the model and the results always see
+the signed value.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

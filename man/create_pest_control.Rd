@@ -14,6 +14,11 @@ create_pest_control(
   timeout = Inf,
   exe = "pestpp-ies",
   obj_mode = "residual",
+  obj_fun = NULL,
+  obj_names = NULL,
+  obj_weights = 1,
+  obj_groups = NULL,
+  r_options = NULL,
   noptmax = 6,
   ies_num_reals = 50,
   pest_dir = "pest",
@@ -86,7 +91,46 @@ function and whose observed value is \code{0}. This preserves your existing
 NSE/MAE objectives exactly, at the cost of losing residual-level
 diagnostics and making the finite-difference Jacobian much less
 informative (so pair it with \code{"pestpp-ies"}, not \code{"pestpp-glm"}).
+\item \code{"custom"} hands the objective to \code{obj_fun}: each forward run passes
+the model output to \code{obj_fun}, which returns one value per name in
+\code{obj_names}, and each becomes a PEST observation with observed value
+\code{0} and weight \code{obj_weights}. Use it for objectives that are not
+observed-vs-modelled pairs per variable, e.g. signatures computed from
+the whole simulated record (annual minima, accumulation rates, event
+statistics) or terms that depend on the parameter values alone (a
+prior on a derived flux). \code{vars_sim}, \code{FUN_list} and \code{weights} of
+\code{\link{calib_aeme}} are then not used for scoring.
 }}
+
+\item{obj_fun}{Function or \code{NULL}. The objective for \code{obj_mode = "custom"}: \verb{function(aeme, param)}, called once per forward run with
+the AEME object returned by \code{\link{run_aeme_param}} (after the
+run, so \code{AEME::get_model_outfile(aeme)} gives the output files) and the
+aemetools \code{param} dataframe with this run's values. It must return a
+numeric vector named by (at least) \code{obj_names}; values are typically
+standardised residuals, so that \code{0} is a perfect fit. It runs in a fresh
+R process on each PANTHER agent, so it must be self-contained: load
+packages and source helper files inside the function, by absolute path.
+An error, a missing name or a non-finite value fails the run, which
+PEST++ then drops from the ensemble.}
+
+\item{obj_names}{Character. Names of the terms \code{obj_fun} returns, in the
+order they become PEST observations. Required with \code{obj_mode = "custom"}.}
+
+\item{obj_weights}{Numeric. PEST weight of each term, recycled to
+\code{length(obj_names)}. Default \code{1}: terms that are already standardised
+(z-scores) need no further weighting.}
+
+\item{obj_groups}{Character or \code{NULL}. PEST observation group of each
+term, recycled to \code{length(obj_names)}. Default \code{NULL}: one group,
+\code{"custom"}.}
+
+\item{r_options}{Named list or \code{NULL}. R options to set in every forward
+run before the model runs, e.g. \code{list(AEME.glm_exec = "path/to/glm.exe")}.
+Each forward run is a fresh R process on a PANTHER agent, so options set
+in the calling session do not reach it. \code{AEME.glm_exec} is the exception:
+when set in the calling session it is carried to the forward run
+automatically (an \code{r_options} entry overrides it), so PEST++ runs the
+same GLM-AED executable as the session that launched it.}
 
 \item{noptmax}{Integer. Maximum number of solver iterations. Special
 values follow the PEST++ convention: \code{0} runs the model once at the
@@ -151,7 +195,10 @@ Controls the \code{++ies_parameter_ensemble}. \code{NULL} (default) generates on
 in R only when \code{seed}, \code{prior_cov} or a non-uniform \code{prior_dist} /
 \code{noise_sd} makes it necessary, and otherwise leaves \code{pestpp-ies} to draw
 its own. \code{TRUE}/\code{FALSE} force or suppress generation; a \strong{file} path
-uses that CSV as-is.
+uses that CSV as-is. Such a file is in PEST space: a \code{real_name} column,
+then one column per \code{parnme} of \code{\link{pest_param_table}} (fixed
+parameters included), with a negative log parameter given by its
+magnitude.
 
 A \strong{finished \code{pestpp-ies} run} - a \code{\link{read_calib}} object, a
 \code{create_pest_control()} object, or its run-directory path - seeds this
@@ -171,7 +218,8 @@ in-R generation of the parameter ensemble.}
 
 \item{noise_sd}{Named numeric vector or \code{NULL}. Measurement standard
 deviation per \code{vars_sim} variable, in data units, e.g.
-\code{c(HYD_temp = 0.5)}. When given, an explicit observation (noise)
+\code{c(HYD_temp = 0.5)}. With \code{obj_mode = "custom"}, keyed by the names in
+\code{obj_names} instead. When given, an explicit observation (noise)
 ensemble is written and passed as \code{++ies_observation_ensemble}, so the
 noise is decoupled from the balanced PEST weights. See
 \code{\link{pest_obs_ensemble}}.}

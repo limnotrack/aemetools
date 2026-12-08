@@ -184,6 +184,22 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
   
   aeme <- AEME::check_aeme(aeme)
 
+  # obj_mode = "custom" (create_pest_control()): the objective is the
+  # caller's obj_fun, evaluated on the whole model output, so vars_sim,
+  # FUN_list and weights do not score anything and must not restrict which
+  # variables the model writes.
+  is_custom <- identical(ctrl$engine, "pest") &&
+    identical(ctrl$obj_mode, "custom")
+  if (is_custom && !is.null(param_var_matrix)) {
+    cli::cli_abort(c(
+      "{.arg param_var_matrix} is not supported with
+       {.code obj_mode = \"custom\"}.",
+      "i" = "Pass a localizer keyed by the {.arg obj_groups} of
+             {.fn create_pest_control} through {.arg pestpp_options}
+             instead."
+    ))
+  }
+
   # Accept the sa_aeme()-style named-list form of vars_sim (a set of
   # depth/month sub-regions, e.g. surf_temp/bot_temp splitting HYD_temp),
   # alongside the existing flat character vector. Everything below this
@@ -257,9 +273,12 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
   }
   
   # Ensure all the target variables are switched on in model_controls
-  model_controls <- AEME::set_vars_sim(model_controls = model_controls, 
-                                       vars_sim = vars_sim, simulate = TRUE,
-                                       exclusive = TRUE)
+  # (a custom objective reads whatever the model is configured to write).
+  if (!is_custom) {
+    model_controls <- AEME::set_vars_sim(model_controls = model_controls,
+                                         vars_sim = vars_sim, simulate = TRUE,
+                                         exclusive = TRUE)
+  }
 
   if (is.null(ctrl)) {
     ctrl <- create_control(method = "calib", NP = NA, itermax = 200)
@@ -389,7 +408,7 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
   # Restrict each model's output to the calibration targets before any run
   # (also picked up by the PEST staging below). Default on; see
   # `?create_calib_control`.
-  if (isTRUE(ctrl$trim_output)) {
+  if (isTRUE(ctrl$trim_output) && !is_custom) {
     aeme <- apply_trim_output(aeme = aeme, model = model, vars_sim = vars_sim,
                               path = path)
   }

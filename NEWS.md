@@ -2,6 +2,28 @@
 
 ## New features
 
+* PEST++ calibration can now use any objective: `create_pest_control(obj_mode =
+  "custom", obj_fun = , obj_names = )`. Each forward run hands the model output
+  (the AEME object after the run) and the run's parameter table to `obj_fun`,
+  which returns one value per `obj_names` term; each term becomes a PEST
+  observation with target `0`, weight `obj_weights` and group `obj_groups`.
+  This covers objectives that are not observed-vs-modelled pairs per
+  variable: signatures of the whole simulated record (annual minima,
+  accumulation rates, event statistics) or terms of the parameters alone.
+  `noise_sd` is keyed by term name; the run log and results carry one column
+  per term, and `fit` is the weighted sum of squares. A failure in `obj_fun`,
+  or a missing or non-finite term, fails the run so PEST++ drops it.
+* PEST++ now log-transforms a `log = TRUE` parameter whose whole range is
+  negative (a sink written as a negative rate) by its magnitude, instead of
+  falling back to a linear transform. PEST estimates `-value` on `[-max, -min]`
+  and the new `sign` column of the parameter map restores the sign wherever a
+  value goes to the model or comes back from a PEST file (forward runs, run
+  log, ensembles, posterior, carried-forward priors).
+* `create_pest_control(r_options = )` sets R options in every forward run, and
+  `AEME.glm_exec` is now carried from the calling session automatically, so
+  PEST++ agents run the same GLM-AED executable as the session that launched
+  them (before, they silently used the default one).
+
 * Sensitivity analysis ([sa_aeme()], built-in Sobol' and PEST++ Morris) can
   now use GLM-AED's sediment and diagnostic output as responses, e.g. sediment
   oxygen / phosphorus fluxes. Any AEME name in `AEME::glm_extra_vars` works as

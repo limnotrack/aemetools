@@ -31,6 +31,42 @@
 #'     NSE/MAE objectives exactly, at the cost of losing residual-level
 #'     diagnostics and making the finite-difference Jacobian much less
 #'     informative (so pair it with `"pestpp-ies"`, not `"pestpp-glm"`).
+#'   * `"custom"` hands the objective to `obj_fun`: each forward run passes
+#'     the model output to `obj_fun`, which returns one value per name in
+#'     `obj_names`, and each becomes a PEST observation with observed value
+#'     `0` and weight `obj_weights`. Use it for objectives that are not
+#'     observed-vs-modelled pairs per variable, e.g. signatures computed from
+#'     the whole simulated record (annual minima, accumulation rates, event
+#'     statistics) or terms that depend on the parameter values alone (a
+#'     prior on a derived flux). `vars_sim`, `FUN_list` and `weights` of
+#'     \code{\link{calib_aeme}} are then not used for scoring.
+#' @param obj_fun Function or `NULL`. The objective for `obj_mode =
+#'   "custom"`: `function(aeme, param)`, called once per forward run with
+#'   the AEME object returned by \code{\link{run_aeme_param}} (after the
+#'   run, so `AEME::get_model_outfile(aeme)` gives the output files) and the
+#'   aemetools `param` dataframe with this run's values. It must return a
+#'   numeric vector named by (at least) `obj_names`; values are typically
+#'   standardised residuals, so that `0` is a perfect fit. It runs in a fresh
+#'   R process on each PANTHER agent, so it must be self-contained: load
+#'   packages and source helper files inside the function, by absolute path.
+#'   An error, a missing name or a non-finite value fails the run, which
+#'   PEST++ then drops from the ensemble.
+#' @param obj_names Character. Names of the terms `obj_fun` returns, in the
+#'   order they become PEST observations. Required with `obj_mode =
+#'   "custom"`.
+#' @param obj_weights Numeric. PEST weight of each term, recycled to
+#'   `length(obj_names)`. Default `1`: terms that are already standardised
+#'   (z-scores) need no further weighting.
+#' @param obj_groups Character or `NULL`. PEST observation group of each
+#'   term, recycled to `length(obj_names)`. Default `NULL`: one group,
+#'   `"custom"`.
+#' @param r_options Named list or `NULL`. R options to set in every forward
+#'   run before the model runs, e.g. `list(AEME.glm_exec = "path/to/glm.exe")`.
+#'   Each forward run is a fresh R process on a PANTHER agent, so options set
+#'   in the calling session do not reach it. `AEME.glm_exec` is the exception:
+#'   when set in the calling session it is carried to the forward run
+#'   automatically (an `r_options` entry overrides it), so PEST++ runs the
+#'   same GLM-AED executable as the session that launched it.
 #' @param noptmax Integer. Maximum number of solver iterations. Special
 #'   values follow the PEST++ convention: `0` runs the model once at the
 #'   initial parameter values, `-1` computes a Jacobian and FOSM uncertainty
@@ -90,7 +126,10 @@
 #'   in R only when `seed`, `prior_cov` or a non-uniform `prior_dist` /
 #'   `noise_sd` makes it necessary, and otherwise leaves `pestpp-ies` to draw
 #'   its own. `TRUE`/`FALSE` force or suppress generation; a **file** path
-#'   uses that CSV as-is.
+#'   uses that CSV as-is. Such a file is in PEST space: a `real_name` column,
+#'   then one column per `parnme` of \code{\link{pest_param_table}} (fixed
+#'   parameters included), with a negative log parameter given by its
+#'   magnitude.
 #'
 #'   A **finished `pestpp-ies` run** - a \code{\link{read_calib}} object, a
 #'   `create_pest_control()` object, or its run-directory path - seeds this
@@ -108,7 +147,8 @@
 #'   in-R generation of the parameter ensemble.
 #' @param noise_sd Named numeric vector or `NULL`. Measurement standard
 #'   deviation per `vars_sim` variable, in data units, e.g.
-#'   `c(HYD_temp = 0.5)`. When given, an explicit observation (noise)
+#'   `c(HYD_temp = 0.5)`. With `obj_mode = "custom"`, keyed by the names in
+#'   `obj_names` instead. When given, an explicit observation (noise)
 #'   ensemble is written and passed as `++ies_observation_ensemble`, so the
 #'   noise is decoupled from the balanced PEST weights. See
 #'   \code{\link{pest_obs_ensemble}}.
@@ -185,6 +225,11 @@ create_pest_control <- function(
     timeout = Inf,
     exe = "pestpp-ies",
     obj_mode = "residual",
+    obj_fun = NULL,
+    obj_names = NULL,
+    obj_weights = 1,
+    obj_groups = NULL,
+    r_options = NULL,
     noptmax = 6,
     ies_num_reals = 50,
     pest_dir = "pest",
@@ -214,7 +259,44 @@ create_pest_control <- function(
   rlang::check_dots_used()
   exe <- rlang::arg_match(exe, c("pestpp-ies", "pestpp-glm", "pestpp-sen",
                                  "pestpp-swp"))
-  obj_mode <- rlang::arg_match(obj_mode, c("residual", "fit"))
+  obj_mode <- rlang::arg_match(obj_mode, c("residual", "fit", "custom"))
+  if (!is.null(r_options) &&
+      (!is.list(r_options) || is.null(names(r_options)) ||
+       any(!nzchar(names(r_options))))) {
+    cli::cli_abort("{.arg r_options} must be a named list of R options.")
+  }
+  if (identical(obj_mode, "custom")) {
+    if (!is.function(obj_fun)) {
+      cli::cli_abort("{.code obj_mode = \"custom\"} needs {.arg obj_fun}, a
+                     {.code function(aeme, param)}.")
+    }
+    if (!is.character(obj_names) || length(obj_names) == 0 ||
+        anyNA(obj_names) || anyDuplicated(obj_names)) {
+      cli::cli_abort("{.code obj_mode = \"custom\"} needs {.arg obj_names},
+                     the unique names of the terms {.arg obj_fun} returns.")
+    }
+    if (!is.numeric(obj_weights) || anyNA(obj_weights) ||
+        any(obj_weights < 0) ||
+        !length(obj_weights) %in% c(1L, length(obj_names))) {
+      cli::cli_abort("{.arg obj_weights} must be one non-negative number or
+                     one per {.arg obj_names}.")
+    }
+    obj_weights <- rep_len(as.numeric(obj_weights), length(obj_names))
+    if (is.null(obj_groups)) obj_groups <- "custom"
+    if (!is.character(obj_groups) ||
+        !length(obj_groups) %in% c(1L, length(obj_names))) {
+      cli::cli_abort("{.arg obj_groups} must be one name or one per
+                     {.arg obj_names}.")
+    }
+    obj_groups <- rep_len(obj_groups, length(obj_names))
+    if (!exe %in% c("pestpp-ies", "pestpp-glm")) {
+      cli::cli_abort("{.code obj_mode = \"custom\"} is for calibration with
+                     {.val pestpp-ies} or {.val pestpp-glm}, not {.val {exe}}.")
+    }
+  } else if (!is.null(obj_fun)) {
+    cli::cli_abort("{.arg obj_fun} is only used with
+                   {.code obj_mode = \"custom\"}.")
+  }
   prior_dist <- rlang::arg_match(prior_dist,
                                  c("uniform", "normal", "triangular"))
   noise_method <- rlang::arg_match(noise_method,
@@ -319,6 +401,11 @@ create_pest_control <- function(
     c_method = toupper(exe),
     exe = exe,
     obj_mode = obj_mode,
+    obj_fun = obj_fun,
+    obj_names = obj_names,
+    obj_weights = if (identical(obj_mode, "custom")) obj_weights else NULL,
+    obj_groups = if (identical(obj_mode, "custom")) obj_groups else NULL,
+    r_options = r_options,
     noptmax = noptmax,
     ies_num_reals = ies_num_reals,
     pest_dir = pest_dir,

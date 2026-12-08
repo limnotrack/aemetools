@@ -110,7 +110,8 @@ read_pest_ensemble <- function(ctrl, iteration = NULL, type = "par") {
     }
     return(long |>
              dplyr::mutate(name_full = map$name_full[match(pest_name,
-                                                           map$parnme)]) |>
+                                                           map$parnme)],
+                           value = .pest_to_model(value, pest_name, map)) |>
              dplyr::select(realisation, iteration, is_base, name_full, value) |>
              as.data.frame())
   }
