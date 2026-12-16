@@ -12,12 +12,16 @@ create_calib_control(
   parallel = TRUE,
   ncore = parallel::detectCores() - 1,
   timeout = Inf,
+  preflight = TRUE,
+  trim_output = TRUE,
   VTR = -Inf,
   NP = NA,
   itermax = 200,
   reltol = 0.07,
   cutoff = 0.25,
   mutate = 0.1,
+  cutoff_final = NULL,
+  mutate_final = NULL,
   c_method = "CMAES",
   ...
 )
@@ -42,6 +46,18 @@ Default \code{parallel::detectCores() - 1}.}
 
 \item{timeout}{Numeric. Max runtime in seconds. Default \code{Inf}.}
 
+\item{preflight}{Logical. Run the model once at the initial parameter
+values before the search starts and abort with an actionable message if
+it does not produce a usable fit (model crash, no observations in the
+simulation window, an erroring \code{FUN_list}). Default \code{TRUE}.}
+
+\item{trim_output}{Logical. Before the first run, restrict each model's
+written output to \code{vars_sim} via \code{\link[AEME]{set_output_vars}}
+(and switch off GLM's \code{mass_balance.csv}), so the model does not write
+its full state on every one of the hundreds of calibration runs.
+Default \code{TRUE}. This rewrites the model configuration in the lake
+directory.}
+
 \item{VTR}{Numeric. Target objective value. Default \code{-Inf}.}
 
 \item{NP}{Integer. Population size. Default \code{NA}.}
@@ -50,11 +66,29 @@ Default \code{parallel::detectCores() - 1}.}
 
 \item{reltol}{Numeric. Relative convergence tolerance. Default \code{0.07}.}
 
-\item{cutoff}{Numeric. Quantile cutoff (0–1).}
+\item{cutoff}{Numeric. Quantile cutoff (0–1). Used as-is for every
+generation unless \code{cutoff_final} is set.}
 
-\item{mutate}{Numeric. Fraction of population to mutate (0–1).}
+\item{mutate}{Numeric. Fraction of population to mutate (0–1). Used as-is
+for every generation unless \code{mutate_final} is set.}
 
-\item{c_method}{Character. \code{"CMAES"} or \code{"LHC"}. Default \code{"CMAES"}.}
+\item{cutoff_final}{Numeric. Quantile cutoff to anneal towards by the last
+generation (0–1). If \code{NULL} (the default), \code{cutoff} stays fixed for the
+whole run, matching prior behaviour. If set, \code{cutoff} is linearly
+interpolated from \code{cutoff} towards \code{cutoff_final} over the run, e.g.
+starting broad (more exploration) and narrowing towards the best
+individuals (more exploitation) as the search progresses.}
+
+\item{mutate_final}{Numeric. Mutation fraction to anneal towards by the
+last generation (0–1). If \code{NULL} (the default), \code{mutate} stays fixed for
+the whole run, matching prior behaviour.}
+
+\item{c_method}{Character. \code{"CMAES"}, \code{"LHC"}, or \code{"MOEDA"}. Default
+\code{"CMAES"}. \code{"MOEDA"} (Multi-Objective Estimation of Distribution
+Algorithm) selects the next generation via Pareto-front dominance
+across \code{vars_sim} instead of a single combined fit value, and requires
+\code{param_var_matrix} to be supplied to \code{\link{calib_aeme}} -
+the two are mutually required.}
 
 \item{...}{Must be empty. Additional arguments are not allowed.}
 }

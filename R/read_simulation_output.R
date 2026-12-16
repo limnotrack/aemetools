@@ -31,13 +31,8 @@
 #' data("aeme_parameters", package = "AEME")
 #' param <- aeme_parameters
 #' 
-#' # Function to calculate fitness
-#' nse <- function(df) {
-#' # Calculate Nash-Sutcliffe Efficiency
-#'   nse <- 1 - (sum((df$obs - df$model)^2) / sum((df$obs - mean(df$obs))^2))
-#'   -1 * nse
-#' }
-#' FUN_list <- list(HYD_temp = nse, LKE_lvlwtr = nse)
+#' # Function to calculate fitness (nse_loss = -1 * NSE, minimised by calib_aeme)
+#' FUN_list <- list(HYD_temp = nse_loss, LKE_lvlwtr = nse_loss)
 #' 
 #' ctrl <- create_control(method = "calib", NP = 10, itermax = 20, ncore = 2,
 #'                        parallel = TRUE, file_type = "db",
@@ -73,11 +68,28 @@ read_simulation_output <- function(ctrl = NULL, file_name, file_dir,
   
   if (type == "sa") {
     meta_tables <- c(meta_tables, "sensitivity_metadata")
+    # Only a pestpp-sen run (create_sen_control()) writes solver sensitivity
+    # indices, so this table may be absent for a built-in Sobol' run -
+    # include it only when it exists.
+    if (.has_table("sensitivity_indices", file_dir, file_name, file_type)) {
+      meta_tables <- c(meta_tables, "sensitivity_indices")
+    }
   } else if (type == "calib") {
     meta_tables <- c(meta_tables, "calibration_metadata")
+    # Only PEST++ runs write a posterior ensemble, so this table may not
+    # exist even for a calibration - include it only when it does, rather
+    # than failing the read for every built-in run.
+    if (.has_table("pest_posterior", file_dir, file_name, file_type)) {
+      meta_tables <- c(meta_tables, "pest_posterior")
+    }
   } else if (type == "all") {
     meta_tables <- c(meta_tables, "sensitivity_metadata",
                      "calibration_metadata")
+  }
+  # Optional: only runs with a zone-specific (sediment) response write it
+  if (type %in% c("sa", "all", "calib") &&
+      .has_table("simulation_zone", file_dir, file_name, file_type)) {
+    meta_tables <- c(meta_tables, "simulation_zone")
   }
   names(meta_tables) <- meta_tables
   
@@ -119,6 +131,7 @@ read_simulation_output <- function(ctrl = NULL, file_name, file_dir,
       return(df)
     })
   } else if (file_type == "db") {
+    rlang::check_installed("dbplyr", reason = "to query the results database.")
     con <- DBI::dbConnect(duckdb::duckdb(), dbdir = file)
     on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
 
@@ -143,6 +156,21 @@ read_simulation_output <- function(ctrl = NULL, file_name, file_dir,
     })
   }
   return(out)
+}
+
+#' Does an optional table exist in the results store?
+#' @noRd
+.has_table <- function(tbl, file_dir, file_name, file_type) {
+  if (identical(file_type, "csv")) {
+    return(file.exists(file.path(file_dir, paste0(tbl, ".csv"))))
+  }
+  f <- file.path(file_dir, file_name)
+  if (!file.exists(f)) return(FALSE)
+  con <- tryCatch(DBI::dbConnect(duckdb::duckdb(), dbdir = f, read_only = TRUE),
+                  error = function(e) NULL)
+  if (is.null(con)) return(FALSE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  tbl %in% DBI::dbListTables(con)
 }
 
 #' @rdname read_simulation_output

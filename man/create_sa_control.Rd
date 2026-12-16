@@ -12,6 +12,8 @@ create_sa_control(
   parallel = TRUE,
   ncore = parallel::detectCores() - 1,
   timeout = Inf,
+  preflight = TRUE,
+  trim_output = TRUE,
   N,
   vars_sim,
   ...
@@ -37,9 +39,37 @@ Default \code{parallel::detectCores() - 1}.}
 
 \item{timeout}{Numeric. Max runtime in seconds. Default \code{Inf}.}
 
+\item{preflight}{Logical. Run the model once at the initial parameter
+values before the search starts and abort with an actionable message if
+it does not produce a usable fit (model crash, no observations in the
+simulation window, an erroring \code{FUN_list}). Default \code{TRUE}.}
+
+\item{trim_output}{Logical. Before the first run, restrict each model's
+written output to \code{vars_sim} via \code{\link[AEME]{set_output_vars}}
+(and switch off GLM's \code{mass_balance.csv}), so the model does not write
+its full state on every one of the hundreds of calibration runs.
+Default \code{TRUE}. This rewrites the model configuration in the lake
+directory.}
+
 \item{N}{Integer. Base sample size.}
 
-\item{vars_sim}{Named list describing output variables.}
+\item{vars_sim}{Named list describing output variables. Each element is
+\verb{list(var = <AEME var>, month = <ints>, depth_range = <c(lo, hi)>)}.
+
+\code{var} can also be one of GLM-AED's sediment / diagnostic outputs in
+\code{AEME::glm_extra_vars} (needs AEME >= 0.4.1 and \code{model = "glm_aed"}).
+These have no depth axis, so \code{depth_range} is ignored (\code{month} still
+applies):
+\itemize{
+\item lake-wide series such as \code{"SEDL_Fsed_oxy"} or \code{"SEDL_frp_dsf"} need
+nothing more;
+\item per-zone variables such as \code{"SED_Fsed_oxy"} need \code{zone} (an integer
+sediment zone), e.g. \code{list(var = "SED_Fsed_oxy", zone = 2)}, or use the
+area-weighted lake-wide series \code{"SED_Fsed_oxy_lake"};
+\item \code{"SED_temp"} also takes \code{sed_layer} (default 1).
+}
+
+Name each element with an underscore, e.g. \code{sed_oxy}.}
 
 \item{...}{Must be empty. Additional arguments are not allowed.}
 }

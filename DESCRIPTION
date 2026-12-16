@@ -1,6 +1,6 @@
 Package: aemetools
 Title: Tools to expand the Aquatic Ecosystem Model Ensemble Package
-Version: 0.3.0
+Version: 0.3.0.9000
 Authors@R: c(
     person("Tadhg", "Moore", , "tadhg@limnotrack.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3834-8868")),
@@ -15,61 +15,59 @@ BugReports: https://github.com/limnotrack/aemetools/issues
 Depends: 
     R (>= 4.2.0)
 Imports: 
-    airGR,
-    AEME (>= 0.2.0),
+    AEME (>= 0.4.0),
     cli,
     DBI,
-    dbplyr,
     dplyr,
     duckdb,
-    ecmwfr,
-    FME,
-    geojsonsf,
     ggplot2,
-    glue,
     httr2,
     jsonlite,
     lifecycle,
-    logger,
-    lubridate,
-    maptiles,
-    MASS,
     methods,
-    miniUI,
     ncdf4,
     parallel,
     patchwork,
-    rhandsontable,
-    rLakeAnalyzer,
+    processx,
     rlang,
     scales,
     sensobol,
     sf,
-    shiny,
-    stars,
     stats,
     stringr,
-    terra,
     tidyr,
+    tools,
     units,
     utils,
-    withr,
-    xml2
+    withr
 Suggests: 
+    airGR,
+    dbplyr,
     DT,
+    ecmwfr,
+    geojsonsf,
     knitr,
+    maptiles,
+    metscale (>= 0.1.0),
+    miniUI,
     osmdata,
+    pkgload,
     printr,
+    rhandsontable,
     rmarkdown,
+    shiny,
+    stars,
+    terra,
     testthat (>= 3.0.0),
-    tmap
+    tmap,
+    xml2
 VignetteBuilder: 
     knitr
 Remotes: 
-    github::limnotrack/AEME@dev
-Config/roxygen2/version: 8.0.0
+    github::limnotrack/AEME@dev,
+    limnotrack/metscale
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
