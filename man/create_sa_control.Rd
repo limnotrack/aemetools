@@ -14,6 +14,7 @@ create_sa_control(
   timeout = Inf,
   preflight = TRUE,
   trim_output = TRUE,
+  mem_per_worker = NULL,
   N,
   vars_sim,
   ...
@@ -50,6 +51,11 @@ written output to \code{vars_sim} via \code{\link[AEME]{set_output_vars}}
 its full state on every one of the hundreds of calibration runs.
 Default \code{TRUE}. This rewrites the model configuration in the lake
 directory.}
+
+\item{mem_per_worker}{Numeric or \code{NULL}. Memory one parallel worker needs,
+in GB. When \code{parallel = TRUE}, \code{ncore} is lowered so the workers fit
+within 80\% of the memory free at the start (needs the \code{ps} package).
+\code{NULL} (default) estimates 0.5 GB plus two copies of the \code{Aeme} object.}
 
 \item{N}{Integer. Base sample size.}
 

@@ -75,6 +75,10 @@ eval_param_chunk <- function(pars_i, path, aeme, param, model, vars_sim,
 
     pars_i[["fit"]][p] <- res1
     print(res1)
+    # Hand the previous run's arrays back before the next one allocates its
+    # own, so a long-lived worker's memory does not creep up between runs.
+    rm(res)
+    gc(verbose = FALSE)
   }
   pars_i
 }

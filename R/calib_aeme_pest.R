@@ -22,6 +22,15 @@ calib_aeme_pest <- function(aeme, param, m, path, lake_dir, vars_sim,
   t0 <- Sys.time()
   exe <- pest_exe_path(ctrl$exe)
 
+  # Agents are separate processes, each reading the payload and the model
+  # output: drop any loaded output from the object (it is serialised into the
+  # payload every forward run reads) and keep the agent count within memory.
+  aeme <- strip_aeme_output(aeme)
+  if (!is.null(ctrl$ncore)) {
+    ctrl$ncore <- cap_ncore_by_memory(ctrl$ncore, aeme,
+                                      mem_per_worker = ctrl$mem_per_worker)
+  }
+
   # A calibration with sub-regions (surf_temp/bot_temp, ...) is scored, run
   # and logged per region-or-remaining-flat-variable, exactly as the
   # built-in (non-PEST) calibration path does via run_and_fit()/

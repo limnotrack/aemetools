@@ -276,7 +276,7 @@ run_and_fit <- function(aeme, param, model, vars_sim, path,
           out <- AEME::read_model_outputs(nc = nc, lake_dir = lake_dir,
                                           model = model, vars_sim = "HYD_temp",
                                           date_index = idx[["date_index"]],
-                                          incl_fluxes = FALSE)
+                                          incl_fluxes = FALSE, load_all = FALSE)
           if (AEME::is_model_error(out)) {
             .raf_warn_read(v, out$reason)
             return(NULL)
@@ -550,7 +550,8 @@ run_and_fit <- function(aeme, param, model, vars_sim, path,
 
   out <- AEME::read_model_outputs(nc = nc, lake_dir = lake_dir, model = model,
                                   vars_sim = extract_var, depths = depths,
-                                  date_index = date_index, incl_fluxes = FALSE)
+                                  date_index = date_index, incl_fluxes = FALSE,
+                                  load_all = FALSE)
   if (AEME::is_model_error(out)) {
     .raf_warn_read(v, out$reason)
     return(NULL)

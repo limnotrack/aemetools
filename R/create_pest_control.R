@@ -54,6 +54,14 @@
 #' @param obj_names Character. Names of the terms `obj_fun` returns, in the
 #'   order they become PEST observations. Required with `obj_mode =
 #'   "custom"`.
+#' @param obj_vars Character or `NULL`. For `obj_mode = "custom"`, the AEME
+#'   variables `obj_fun` reads from the model output (e.g. `"HYD_temp"`).
+#'   Only these are simulated and loaded into the `aeme` object each forward
+#'   run, and (with `trim_output = TRUE`) written by the model, which keeps
+#'   memory and read time down when the output is large. `obj_fun` must not
+#'   read any other variable: it will find it missing and the run fails with a
+#'   message naming `obj_vars`. Default `NULL`: every variable switched on in
+#'   `model_controls` is loaded, as before.
 #' @param obj_weights Numeric. PEST weight of each term, recycled to
 #'   `length(obj_names)`. Default `1`: terms that are already standardised
 #'   (z-scores) need no further weighting.
@@ -223,10 +231,12 @@ create_pest_control <- function(
     parallel = TRUE,
     ncore = parallel::detectCores() - 1,
     timeout = Inf,
+    mem_per_worker = NULL,
     exe = "pestpp-ies",
     obj_mode = "residual",
     obj_fun = NULL,
     obj_names = NULL,
+    obj_vars = NULL,
     obj_weights = 1,
     obj_groups = NULL,
     r_options = NULL,
@@ -282,6 +292,11 @@ create_pest_control <- function(
                      one per {.arg obj_names}.")
     }
     obj_weights <- rep_len(as.numeric(obj_weights), length(obj_names))
+    if (!is.null(obj_vars) &&
+        (!is.character(obj_vars) || length(obj_vars) == 0 || anyNA(obj_vars))) {
+      cli::cli_abort("{.arg obj_vars} must be a character vector of AEME
+                     variable names, or {.val NULL}.")
+    }
     if (is.null(obj_groups)) obj_groups <- "custom"
     if (!is.character(obj_groups) ||
         !length(obj_groups) %in% c(1L, length(obj_names))) {
@@ -295,6 +310,9 @@ create_pest_control <- function(
     }
   } else if (!is.null(obj_fun)) {
     cli::cli_abort("{.arg obj_fun} is only used with
+                   {.code obj_mode = \"custom\"}.")
+  } else if (!is.null(obj_vars)) {
+    cli::cli_abort("{.arg obj_vars} is only used with
                    {.code obj_mode = \"custom\"}.")
   }
   prior_dist <- rlang::arg_match(prior_dist,
@@ -398,11 +416,13 @@ create_pest_control <- function(
     parallel = parallel,
     ncore = ncore,
     timeout = timeout,
+    mem_per_worker = mem_per_worker,
     c_method = toupper(exe),
     exe = exe,
     obj_mode = obj_mode,
     obj_fun = obj_fun,
     obj_names = obj_names,
+    obj_vars = obj_vars,
     obj_weights = if (identical(obj_mode, "custom")) obj_weights else NULL,
     obj_groups = if (identical(obj_mode, "custom")) obj_groups else NULL,
     r_options = r_options,

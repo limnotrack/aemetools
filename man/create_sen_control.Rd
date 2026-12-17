@@ -12,6 +12,7 @@ create_sen_control(
   parallel = TRUE,
   ncore = parallel::detectCores() - 1,
   timeout = Inf,
+  mem_per_worker = NULL,
   sen_method = "morris",
   morris_r = 4,
   morris_p = 4,
@@ -55,6 +56,11 @@ run in which the master evaluates the model itself. aemetools does
 Default \code{parallel::detectCores() - 1}.}
 
 \item{timeout}{Numeric. Max runtime in seconds. Default \code{Inf}.}
+
+\item{mem_per_worker}{Numeric or \code{NULL}. Memory one parallel worker needs,
+in GB. When \code{parallel = TRUE}, \code{ncore} is lowered so the workers fit
+within 80\% of the memory free at the start (needs the \code{ps} package).
+\code{NULL} (default) estimates 0.5 GB plus two copies of the \code{Aeme} object.}
 
 \item{sen_method}{Character. Currently only \code{"morris"}.}
 

@@ -32,6 +32,66 @@ aeme_make_cluster <- function(ncore, outfile = "parallel.log") {
   parallel::makeCluster(ncore, outfile = outfile, setup_timeout = to)
 }
 
+#' Drop a loaded model output from an `Aeme` object
+#'
+#' A calibration / sensitivity worker never reads `output(aeme)` - it opens the
+#' netCDF file each run produces. But the object is serialised to every worker
+#' (both `clusterExport()` and the closure given to `parLapply()` carry it), so
+#' an `aeme` that still holds an earlier run's output - hundreds of MB to GB for
+#' a long GLM run - is copied into every worker's memory for nothing.
+#'
+#' @param aeme An `Aeme` object.
+#' @return `aeme` with an empty `output` slot (unchanged if already empty).
+#' @noRd
+strip_aeme_output <- function(aeme) {
+  if (methods::is(aeme, "Aeme") && length(AEME::output(aeme)) > 0) {
+    AEME::output(aeme) <- list()
+  }
+  aeme
+}
+
+#' Cap the number of parallel workers by available memory
+#'
+#' `parallel::detectCores() - 1` ignores RAM, so a run whose workers each need
+#' a few GB can start more workers than the machine can hold and thrash or be
+#' killed. This lowers `ncore` so that `ncore * mem_per_worker` fits within
+#' `frac` of the memory that is available now. It only ever lowers `ncore`
+#' and never below 1. Without the `ps` package (to read available memory) it
+#' returns `ncore` unchanged.
+#'
+#' @param ncore integer; the requested number of workers.
+#' @param aeme An `Aeme` object; its size sets the default per-worker estimate.
+#' @param mem_per_worker numeric or `NULL`; memory per worker in GB. If `NULL`
+#'   the estimate is 0.5 GB for the R session and packages plus two copies of
+#'   `aeme` (the exported object and the one the worker modifies).
+#' @param frac numeric; the fraction of available memory the workers may use.
+#' @return integer; the number of workers to use.
+#' @noRd
+cap_ncore_by_memory <- function(ncore, aeme, mem_per_worker = NULL,
+                                frac = 0.8) {
+  if (!requireNamespace("ps", quietly = TRUE)) return(ncore)
+  avail <- tryCatch(ps::ps_system_memory()[["avail"]], error = function(e) NA)
+  if (length(avail) != 1 || !is.finite(avail)) return(ncore)
+
+  est <- if (!is.null(mem_per_worker)) {
+    mem_per_worker * 1e9
+  } else {
+    0.5e9 + 2 * as.numeric(utils::object.size(aeme))
+  }
+  fit <- max(1L, as.integer(floor(frac * avail / est)))
+  if (fit < ncore) {
+    AEME::cli_safe(
+      paste0("Limiting to {.val ", fit, "} worker(s) rather than {.val ", ncore,
+             "}: about {.val ", round(avail / 1e9, 1), " GB} of memory is free ",
+             "and each worker is estimated to need {.val ",
+             round(est / 1e9, 1), " GB}. Set {.arg mem_per_worker} in the ",
+             "control list to override the estimate."),
+      FUN = cli::cli_alert_warning)
+    return(fit)
+  }
+  ncore
+}
+
 #' Reduce an AEME observation frame's timestamp to a UTC calendar `Date`
 #'
 #' AEME is moving lake / level observations from a daily `Date` column to a

@@ -22,6 +22,10 @@
 #'   its full state on every one of the hundreds of calibration runs.
 #'   Default `TRUE`. This rewrites the model configuration in the lake
 #'   directory.
+#' @param mem_per_worker Numeric or `NULL`. Memory one parallel worker needs,
+#'   in GB. When `parallel = TRUE`, `ncore` is lowered so the workers fit
+#'   within 80% of the memory free at the start (needs the `ps` package).
+#'   `NULL` (default) estimates 0.5 GB plus two copies of the `Aeme` object.
 #'
 #' @param VTR Numeric. Target objective value. Default `-Inf`.
 #' @param NP Integer. Population size. Default `NA`.
@@ -61,6 +65,7 @@ create_calib_control <- function(
     timeout = Inf,
     preflight = TRUE,
     trim_output = TRUE,
+    mem_per_worker = NULL,
     VTR = -Inf,
     NP = NA,
     itermax = 200,
@@ -87,6 +92,7 @@ create_calib_control <- function(
     timeout = timeout,
     preflight = preflight,
     trim_output = trim_output,
+    mem_per_worker = mem_per_worker,
     VTR = VTR,
     NP = NP,
     itermax = itermax,

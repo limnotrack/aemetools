@@ -159,6 +159,9 @@ write_pest_forward_run <- function(aeme, param, par_tbl, obs_tbl, model,
     NULL
   }
 
+  # Every forward run reads this payload back; a loaded model output in
+  # `aeme` is never used by it (a run replaces it) but would be re-read each time.
+  aeme <- strip_aeme_output(aeme)
   saveRDS(list(
     aeme = aeme, param = param, model = model, vars_sim = vars_sim,
     FUN_list = FUN_list, weights = weights, model_controls = model_controls,
@@ -177,6 +180,7 @@ write_pest_forward_run <- function(aeme, param, par_tbl, obs_tbl, model,
     # obj_mode = "custom": the caller's objective, serialised with its
     # enclosing environment, and the term names/weights it is scored by.
     obj_fun = ctrl$obj_fun, obj_names = ctrl$obj_names,
+    obj_vars = ctrl$obj_vars,
     obj_weights = ctrl$obj_weights,
     na_value = ctrl$na_value, timeout = ctrl$timeout, case = ctrl$case,
     # Absolute, so that PANTHER agents running in their own subdirectories

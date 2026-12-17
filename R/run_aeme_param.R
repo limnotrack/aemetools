@@ -73,11 +73,18 @@ run_aeme_param <- function(aeme, param, model, path = ".",
                                path = path, derive_totals = derive_totals)
   
   # Run model ----
+  # Only read the model output back into the `aeme` object (`load_output()`,
+  # every variable x every timestep x the full depth grid) when the caller
+  # wants that object. Calibration / SA only need the open netCDF handle, and
+  # `run_and_fit()` reads just the scored slices from it - loading everything
+  # here first held a full copy of the output in memory, per worker, only to
+  # throw it away.
+  run_return <- if (return_aeme) "both" else "exec_result"
   mod_out <- tryCatch({
     AEME::run_aeme(aeme = aeme, model = model, path = path,
                    check_output = FALSE, parallel = parallel,
-                   model_controls = model_controls, verbose = verbose, 
-                   return_type = "both", timeout = timeout)
+                   model_controls = model_controls, verbose = verbose,
+                   return_type = run_return, timeout = timeout)
   }, error = function(e) {
     AEME::cli_safe(paste0("Error running AEME: ", e$message,
                           ". Probably due to a timeout."),
@@ -87,11 +94,16 @@ run_aeme_param <- function(aeme, param, model, path = ".",
   if (is.null(mod_out)) {
     return(na_value)
   }
-  aeme <- mod_out$aeme
-  
+  if (return_aeme) {
+    aeme <- mod_out$aeme
+    exec_result <- mod_out$exec_result
+  } else {
+    exec_result <- mod_out
+  }
+
   # Check for timeout ----
   for (m in names(model)) {
-    if (mod_out$exec_result[[m]]$timeout) {
+    if (exec_result[[m]]$timeout) {
       AEME::cli_safe(paste0("Model {.strong ", m, "} run timed out."),
                      FUN = cli::cli_alert_danger)
       return(na_value)

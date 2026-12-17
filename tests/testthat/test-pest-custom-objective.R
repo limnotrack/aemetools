@@ -218,6 +218,43 @@ test_that("a failed model run fails a custom forward run", {
   expect_false(file.exists(file.path(d, "aeme_sim.out")))
 })
 
+test_that("obj_vars is validated and only allowed with a custom objective", {
+  base <- list(obj_mode = "custom", obj_fun = cu_fun,
+               obj_names = c("sod_term", "kw_term"))
+  ok <- do.call(create_pest_control, c(base, list(obj_vars = c("HYD_temp"))))
+  expect_equal(ok$obj_vars, "HYD_temp")
+  expect_null(do.call(create_pest_control, base)$obj_vars)
+  expect_error(do.call(create_pest_control, c(base, list(obj_vars = 1))),
+               "obj_vars")
+  expect_error(create_pest_control(obj_vars = "HYD_temp"), "obj_vars")
+})
+
+test_that("an obj_fun failure names the variables that were loaded", {
+  d <- withr::local_tempdir()
+  bad_fun <- function(aeme, param) stop("no CHM_oxy in the output")
+  ctrl <- create_pest_control(pest_dir = d, case = "aeme", ncore = 1,
+                              obj_mode = "custom", obj_fun = bad_fun,
+                              obj_names = c("sod_term", "kw_term"),
+                              obj_vars = "HYD_temp")
+  param <- cu_param()
+  pt <- pest_param_table(param)
+  ot <- aemetools:::.pest_custom_obs_table(ctrl)
+  tpl <- write_pest_tpl(pt, ctrl)
+  cu_payload(d, ctrl, param, pt, ot)
+  # cu_payload() predates obj_vars: add it to the stored payload.
+  f <- file.path(d, "aeme_fwd.rds")
+  pl <- readRDS(f); pl$obj_vars <- ctrl$obj_vars; saveRDS(pl, f)
+  fake_pest_write_pars(file.path(d, names(tpl)), file.path(d, unname(tpl)),
+                       list(p001 = 60, p002 = 75, p003 = 0.7))
+  local_mocked_bindings(
+    run_aeme_param = function(...) structure(list(), class = "Aeme"))
+  msgs <- testthat::capture_messages(
+    withr::with_dir(d, pest_forward_run("aeme_fwd.rds")))
+  expect_match(paste(msgs, collapse = "\n"), "obj_vars")
+  expect_match(paste(msgs, collapse = "\n"), "HYD_temp")
+  expect_false(file.exists(file.path(d, "aeme_sim.out")))
+})
+
 # --- R options in the forward run ------------------------------------------------
 
 test_that("the forward-run script sets AEME.glm_exec and r_options", {

@@ -12,10 +12,12 @@ create_pest_control(
   parallel = TRUE,
   ncore = parallel::detectCores() - 1,
   timeout = Inf,
+  mem_per_worker = NULL,
   exe = "pestpp-ies",
   obj_mode = "residual",
   obj_fun = NULL,
   obj_names = NULL,
+  obj_vars = NULL,
   obj_weights = 1,
   obj_groups = NULL,
   r_options = NULL,
@@ -70,6 +72,11 @@ Default \code{parallel::detectCores() - 1}.}
 
 \item{timeout}{Numeric. Max runtime in seconds. Default \code{Inf}.}
 
+\item{mem_per_worker}{Numeric or \code{NULL}. Memory one parallel worker needs,
+in GB. When \code{parallel = TRUE}, \code{ncore} is lowered so the workers fit
+within 80\% of the memory free at the start (needs the \code{ps} package).
+\code{NULL} (default) estimates 0.5 GB plus two copies of the \code{Aeme} object.}
+
 \item{exe}{Character. Which PEST++ solver to run. One of \code{"pestpp-ies"}
 (iterative ensemble smoother; the recommended default for AEME, since it
 tolerates noisy model responses and returns a posterior parameter
@@ -115,6 +122,15 @@ PEST++ then drops from the ensemble.}
 
 \item{obj_names}{Character. Names of the terms \code{obj_fun} returns, in the
 order they become PEST observations. Required with \code{obj_mode = "custom"}.}
+
+\item{obj_vars}{Character or \code{NULL}. For \code{obj_mode = "custom"}, the AEME
+variables \code{obj_fun} reads from the model output (e.g. \code{"HYD_temp"}).
+Only these are simulated and loaded into the \code{aeme} object each forward
+run, and (with \code{trim_output = TRUE}) written by the model, which keeps
+memory and read time down when the output is large. \code{obj_fun} must not
+read any other variable: it will find it missing and the run fails with a
+message naming \code{obj_vars}. Default \code{NULL}: every variable switched on in
+\code{model_controls} is loaded, as before.}
 
 \item{obj_weights}{Numeric. PEST weight of each term, recycled to
 \code{length(obj_names)}. Default \code{1}: terms that are already standardised

@@ -250,6 +250,7 @@ importFrom(ggplot2,
   ylab
 )
 importFrom(httr2,
+  req_error,
   req_headers,
   req_perform,
   req_url_path_append,

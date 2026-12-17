@@ -53,6 +53,7 @@ Suggests:
     osmdata,
     pkgload,
     printr,
+    ps,
     rhandsontable,
     rmarkdown,
     shiny,

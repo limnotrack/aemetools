@@ -33,6 +33,7 @@ create_sa_control <- function(
     timeout = Inf,
     preflight = TRUE,
     trim_output = TRUE,
+    mem_per_worker = NULL,
     N,
     vars_sim,
     ...
@@ -56,6 +57,7 @@ create_sa_control <- function(
     timeout = timeout,
     preflight = preflight,
     trim_output = trim_output,
+    mem_per_worker = mem_per_worker,
     N = N,
     vars_sim = vars_sim
   )

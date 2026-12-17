@@ -326,7 +326,18 @@ pest_forward_run <- function(payload, par_file = NULL, out_file = NULL,
     return(NULL)
   }
 
-  vals <- p$obj_fun(res, param)
+  # `obj_vars` limits what was loaded; if obj_fun reaches for anything else
+  # it finds it missing, so say what was available rather than fail obscurely.
+  vals <- tryCatch(
+    p$obj_fun(res, param),
+    error = function(e) {
+      stop("obj_fun failed: ", conditionMessage(e),
+           if (!is.null(p$obj_vars)) {
+             paste0(" Only these variables were loaded (obj_vars): ",
+                    paste(p$obj_vars, collapse = ", "),
+                    ". If obj_fun reads another variable, add it to obj_vars.")
+           }, call. = FALSE)
+    })
   if (!is.numeric(vals) || is.null(names(vals))) {
     stop("obj_fun must return a named numeric vector.")
   }

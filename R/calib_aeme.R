@@ -278,6 +278,12 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
     model_controls <- AEME::set_vars_sim(model_controls = model_controls,
                                          vars_sim = vars_sim, simulate = TRUE,
                                          exclusive = TRUE)
+  } else if (!is.null(ctrl$obj_vars)) {
+    # ...unless the objective declared what it reads (`obj_vars`): then only
+    # those are simulated and loaded, instead of everything switched on.
+    model_controls <- AEME::set_vars_sim(model_controls = model_controls,
+                                         vars_sim = ctrl$obj_vars,
+                                         simulate = TRUE, exclusive = TRUE)
   }
 
   if (is.null(ctrl)) {
@@ -408,8 +414,9 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
   # Restrict each model's output to the calibration targets before any run
   # (also picked up by the PEST staging below). Default on; see
   # `?create_calib_control`.
-  if (isTRUE(ctrl$trim_output) && !is_custom) {
-    aeme <- apply_trim_output(aeme = aeme, model = model, vars_sim = vars_sim,
+  if (isTRUE(ctrl$trim_output) && (!is_custom || !is.null(ctrl$obj_vars))) {
+    aeme <- apply_trim_output(aeme = aeme, model = model,
+                              vars_sim = if (is_custom) ctrl$obj_vars else vars_sim,
                               path = path)
   }
 
@@ -542,6 +549,12 @@ calib_aeme <- function(aeme, model, param, path, vars_sim = "HYD_temp", FUN_list
     # that the cluster size and every generation's split use the same value.
     ctrl$ncore <- min(ctrl$ncore, (parallel::detectCores() - 1),
                       nrow(start_param), ctrl$NP)
+    if (ctrl$parallel) {
+      # Workers never read `output(aeme)`, but would each receive a copy.
+      aeme <- strip_aeme_output(aeme)
+      ctrl$ncore <- cap_ncore_by_memory(ctrl$ncore, aeme,
+                                        mem_per_worker = ctrl$mem_per_worker)
+    }
 
     # Correct N of splits if ncore is greater than number of parameter sets
     splts <- ctrl$ncore

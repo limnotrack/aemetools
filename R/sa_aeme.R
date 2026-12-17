@@ -236,6 +236,11 @@ sa_aeme <- function(aeme, model, param, FUN_list, path,
     # the cluster size and the split below use the same value.
     ctrl$ncore <- min(ctrl$ncore, (parallel::detectCores() - 1),
                       nrow(param_df))
+    if (ctrl$parallel) {
+      aeme <- strip_aeme_output(aeme)
+      ctrl$ncore <- cap_ncore_by_memory(ctrl$ncore, aeme,
+                                        mem_per_worker = ctrl$mem_per_worker)
+    }
 
     suppressWarnings({
       param_list <- split(param_df, 1:ctrl$ncore)
