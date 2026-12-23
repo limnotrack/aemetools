@@ -63,7 +63,7 @@ Suggests:
     tmap
 Config/testthat/edition: 3
 Remotes: 
-    github::limnotrack/AEME@v0.1.1
+    github::limnotrack/AEME@e99d5963c13866b48ca7821dbb0ed3a9706647b4
 URL: https://limnotrack.github.io/aemetools/
 BugReports: https://github.com/limnotrack/aemetools/issues
 VignetteBuilder: knitr
