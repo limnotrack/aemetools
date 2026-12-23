@@ -12,6 +12,10 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+# The chunks below query the live API; skip them if it cannot be reached
+api_up <- isTRUE(suppressWarnings(suppressMessages(
+  aemetools::check_api_status()
+)))
 ```
 
 ```{r}
@@ -55,7 +59,7 @@ accessed using the `get_lake_shape()` function. You need to provide the lake ID
 ```{r}
 #| label: get-lake-shape
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 lake <- get_lake_shape(id = 15022)
 print(lake)
@@ -63,7 +67,7 @@ print(lake)
 ```{r}
 #| label: plot-lake-shape
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 tm_shape(lake) +
   tm_borders(col = "blue", lwd = 2) +
@@ -81,7 +85,7 @@ data.
 ```{r}
 #| label: get-catchment-data
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 catchment <- get_catchment_data(id = 15022)
 names(catchment)
@@ -90,7 +94,7 @@ names(catchment)
 ```{r}
 #| label: plot-catchment-data
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 tm_shape(catchment$catchment, name = "Catchment") +
   tm_borders(col = "red", lwd = 2) +
@@ -116,7 +120,7 @@ object using the `get_aeme()` function. You need to provide the lake ID
 ```{r}
 #| label: get-aeme
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 aeme <- get_aeme(id = 15022)
 aeme
@@ -128,7 +132,7 @@ function.
 ```{r}
 #| label: plot-aeme-hyps
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 plot_hyps(aeme, y = "depth")
 ```
@@ -139,7 +143,7 @@ You can also plot the meteorological data from the Aeme object using the
 ```{r}
 #| label: plot-aeme-met
 #| echo: TRUE
-#| eval: TRUE
+#| eval: !expr api_up
 
 plot_met_tile(aeme, var_inp = "MET_tmpair")
 

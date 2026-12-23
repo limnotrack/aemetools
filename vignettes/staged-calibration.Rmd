@@ -434,6 +434,64 @@ sub-region here - it trims to fewer timesteps than requested and the screen
 fails - so the honest outcome is to leave those parameters at their defaults
 and say so.
 
+### Checking temperature parameters before calibrating them
+
+The growth temperature parameters (`theta_growth`, `T_std`, `T_opt` and `T_max`)
+need a check of their own. At start-up AED solves a curve through them, and for
+some combinations it cannot: GLM stops within a second or so with `Cannot solve
+for fT`. Each parameter can look sensible alone, so bounds that seem reasonable
+can still lose a large share of a calibration's runs.
+
+`plot_phyto_growth()` draws the curves AED will use. It takes an Aeme object
+built with `use_bgc = TRUE`, where it plots the simulated groups with any
+`parameters(aeme)` applied, or an `aed_phyto_pars.csv` file:
+
+```{r phyto-growth, fig.width = 7, fig.height = 4}
+#| fig.alt: Maximum growth rate against water temperature for three groups.
+phyto_file <- system.file("extdata/aed/aed_phyto_pars.csv", package = "AEME")
+plot_phyto_growth(phyto_file, groups = c("cyano", "green", "diatom"))
+```
+
+Green algae and diatoms are flat because these defaults set `fT_Method` to 0 for
+them, which switches temperature limitation off. Calibrating `T_opt` for those
+groups would do nothing until `fT_Method` is 1. Use `force_ft = TRUE` to see the
+curves their parameters describe:
+
+```{r phyto-growth-force, fig.width = 7, fig.height = 4}
+#| fig.alt: The same plot with the temperature function drawn for every group.
+plot_phyto_growth(phyto_file, groups = c("cyano", "green", "diatom"),
+                  force_ft = TRUE)
+```
+
+`aed_ft()` runs the solver itself. `fail` is `TRUE` where GLM would stop:
+
+```{r aed-ft}
+aed_ft(theta = c(1.08, 1.02), T_std = 15, T_opt = 18, T_max = 26)
+```
+
+Because it takes vectors, a whole set of calibration bounds can be tested before
+launching. Here are some plausible diatom bounds, sampled at random:
+
+```{r aed-ft-bounds}
+set.seed(1)
+n <- 2000
+fail_rate <- function(theta, T_std, T_opt, T_max) {
+  draw <- function(r) runif(n, r[1], r[2])
+  mean(aed_ft(draw(theta), draw(T_std), draw(T_opt), draw(T_max))$fail)
+}
+
+# Wide bounds
+fail_rate(theta = c(1.02, 1.08), T_std = c(10, 13), T_opt = c(14, 22),
+          T_max = c(25, 30))
+# Higher theta, and a wider gap between T_opt and T_max
+fail_rate(theta = c(1.05, 1.08), T_std = c(10, 13), T_opt = c(14, 18),
+          T_max = c(26, 28))
+```
+
+Failures cluster where `theta_growth` is low and where `T_opt` is close to
+`T_max`, so those are the bounds to tighten first. AED solves the curve for every
+simulated group, including those with `fT_Method = 0`, so check them all.
+
 ## Results
 
 ```{r results, eval = run_pest}
