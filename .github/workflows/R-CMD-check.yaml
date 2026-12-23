@@ -48,7 +48,14 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
-          
+
+      # AEME does not bundle model binaries; examples, tests and vignettes run
+      # GLM-AED and GOTM-WET, so download them first.
+      - name: Pre-install models
+        run: |
+          Rscript -e 'AEME::install_models()'
+        shell: bash
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
