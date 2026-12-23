@@ -15,7 +15,7 @@ BugReports: https://github.com/limnotrack/aemetools/issues
 Depends: 
     R (>= 4.2.0)
 Imports: 
-    AEME (>= 0.4.0),
+    AEME (>= 0.4.1),
     cli,
     DBI,
     dplyr,
@@ -50,7 +50,6 @@ Suggests:
     maptiles,
     metscale (>= 0.1.0),
     miniUI,
-    osmdata,
     pkgload,
     printr,
     ps,
