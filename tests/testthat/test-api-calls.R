@@ -1,12 +1,12 @@
 test_that("can check API status", {
-  skip_if_offline()
+  skip_if_api_unreachable()
   chk <- check_api_status()
   testthat::expect_true(chk)
 })
 
 test_that("can get lake shape from API", {
   testthat::skip_if_not_installed("geojsonsf")
-  skip_if_offline()
+  skip_if_api_unreachable()
   lake <- get_lake_shape(id = 1)
   testthat::expect_true(inherits(lake, "sf"))
   
@@ -17,7 +17,7 @@ test_that("can get lake shape from API", {
 
 test_that("can get lake depth contours from API", {
   testthat::skip_if_not_installed("geojsonsf")
-  skip_if_offline()
+  skip_if_api_unreachable()
   lake <- get_depth_contours(id = 1)
   testthat::expect_true(all(lake$depth <= 0))
   testthat::expect_true(inherits(lake, "sf"))
@@ -27,7 +27,7 @@ test_that("can get lake depth contours from API", {
 
 test_that("can get lake catchment from API", {
   testthat::skip_if_not_installed("geojsonsf")
-  skip_if_offline()
+  skip_if_api_unreachable()
   catch <- get_catchment_data(id = 3)
   testthat::expect_true(inherits(catch, "list"))
   testthat::expect_true(all(c("catchment", "reaches", "lakes",
@@ -40,7 +40,7 @@ test_that("can get lake catchment from API", {
 })
 
 test_that("can get Aeme object from API", {
-  skip_if_offline()
+  skip_if_api_unreachable()
   aeme <- get_aeme(id = 1)
   testthat::expect_true(inherits(aeme, "Aeme"))
 })

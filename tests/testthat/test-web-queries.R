@@ -74,7 +74,9 @@ test_that("can get aerial image raster tile", {
                          zoom = 16)
 
   testthat::expect_true(is(ras, "SpatRaster"))
-  testthat::expect_equal(mean(terra::values(ras), na.rm = T), 122.2362)
+  # Tolerance is relative: LINZ can re-process the imagery, which shifts the mean
+  testthat::expect_equal(mean(terra::values(ras), na.rm = TRUE), 122.2362,
+                         tolerance = 0.01)
 
 })
 

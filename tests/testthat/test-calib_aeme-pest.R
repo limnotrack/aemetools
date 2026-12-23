@@ -1340,13 +1340,15 @@ test_that("each model gets its own PEST directory", {
   # overwrite = TRUE, the second would delete the first's files - leaving
   # the first model's recorded pest_dir pointing at the second model's
   # ensembles, so its posterior would read back silently wrong.
-  d <- withr::local_tempdir()
-  lake_dir <- file.path(d, "LID1_test")
-  dir.create(lake_dir, recursive = TRUE)
 
   # normalizePath so the comparisons below are not defeated by Windows
   # backslashes from tempdir() meeting forward slashes from file.path().
   norm <- function(x) normalizePath(x, winslash = "/", mustWork = FALSE)
+  # Expand d up front: normalizePath() only resolves a Windows short path
+  # (RUNNER~1) for paths that exist, and the resolved ones below do not.
+  d <- norm(withr::local_tempdir())
+  lake_dir <- file.path(d, "LID1_test")
+  dir.create(lake_dir, recursive = TRUE)
   resolve <- function(pest_dir, m) {
     # A relative pest_dir resolves against the working directory, not
     # lake_dir (which may be a scratch/temp build location) - namespaced by
