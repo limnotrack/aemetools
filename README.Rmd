@@ -31,16 +31,10 @@ This package was developed by [LimnoTrack](http://limnotrack.com/) as part of th
 
 Currently, this package can be used to:
 
--   Download meteorological data from [ERA5-Land](https://www.ecmwf.int/en/era5-land) for any point in New Zealand from 1980-2023, or download ERA5-Land GRIB files for any area in the world.
+-   Download ERA5-Land meteorological data for any point in New Zealand with `get_era5_land_point_nz()`, or prepare ERA5 data for AEME using the [`metscale`](https://github.com/limnotrack/metscale) package (the other ERA5 functions in aemetools are superseded).
 -   Set up and run hydrological simulations using the suite of models from the [`airGR`](https://hydrogr.github.io/airGR/) package using catchment, reach and lake data.
 -   Conduct a sensitivity analysis on the parameters for the AEME models.
 -   Calibrate the AEME models using lake observational data.
-
-```{r include=FALSE, echo=FALSE}
-data("era5_ref_table", package = "aemetools")
-era5_names <- paste0(tolower(era5_ref_table$variable[-1]), collapse = ", ")
-
-```
 
 ## Installation
 
@@ -55,33 +49,25 @@ devtools::install_github("limnotrack/aemetools")
 library(aemetools)
 ```
 
-### Download NZ point meteorological data
+### Download meteorological data
 
-Currently, there is ERA5-Land data (\~9km grid spacing) archived for New Zealand (166.5/-46.6/178.6/-34.5) for the time period 1980-2023 with the main meteorological variables (`r era5_names`) required to drive hydrological and hydrodynamic models. This can be easily downloaded using the example below. There is a `parallel` switch which allows you to use multiple cores on your computer to speed up the download.
+For a point in New Zealand, `get_era5_land_point_nz()` downloads daily ERA5-Land
+data from the LimnoTrack API. It requires an API key, set as the `LERNZMP_KEY`
+environment variable.
 
-```{r download-era5}
-
-lon <- 176.2717
-lat <- -38.079
-vars <- c("MET_tmpair", "MET_pprain")
-
-met <- get_era5_land_point_nz(lat = lat, lon = lon, years = 2020:2021,
-                      vars = vars)
-summary(met)
+``` r
+met <- get_era5_land_point_nz(lat = -38.079, lon = 176.2717, years = 2020:2021,
+                              vars = c("MET_tmpair", "MET_pprain"))
 ```
 
-```{r plot-era5}
+Downloading, extracting and converting ERA5 data from other sources has moved to
+the [metscale](https://github.com/limnotrack/metscale) package, and the other ERA5
+functions in aemetools are superseded. See the
+[function mapping](https://limnotrack.github.io/aemetools/articles/download-era5.html)
+for the metscale equivalents.
 
-library(ggplot2)
-library(tidyr)
-
-met |> 
-  pivot_longer(cols = c(MET_tmpair, MET_pprain)) |> 
-  ggplot(aes(x = Date, y = value)) +
-  geom_line() +
-  facet_wrap(~name, scales = "free_y", ncol = 1) +
-  theme_bw()
-
+``` r
+remotes::install_github("limnotrack/metscale")
 ```
 
 ### Calibrate AEME model

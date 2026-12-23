@@ -6,6 +6,8 @@ S3method(print,aeme_param_sets)
 S3method(print,aeme_validation)
 S3method(print,calib_sa_control)
 export(add_linz_key)
+export(aed_ft)
+export(aed_ft_curve)
 export(api_request)
 export(as_param_var_matrix)
 export(bias)
@@ -103,6 +105,7 @@ export(plot_pest_phi)
 export(plot_pest_phi_group)
 export(plot_pest_residuals)
 export(plot_pest_timeseries)
+export(plot_phyto_growth)
 export(plot_scatter)
 export(plot_sen)
 export(plot_sobol)
@@ -237,6 +240,7 @@ importFrom(ggplot2,
   labs,
   scale_colour_brewer,
   scale_colour_gradientn,
+  scale_colour_manual,
   scale_colour_viridis_d,
   scale_fill_brewer,
   scale_fill_viridis_d,

@@ -2,6 +2,11 @@
 
 ## New features
 
+* `plot_phyto_growth()` plots growth rate against water temperature for each AED
+  phytoplankton group, from an Aeme object or an `aed_phyto_pars.csv` file.
+* `aed_ft()` reproduces the solver behind AED's phytoplankton temperature
+  function, to find parameter values that would stop GLM with "Cannot solve for
+  fT" before running it. `aed_ft_curve()` evaluates the function.
 * PEST++ calibration can now use any objective: `create_pest_control(obj_mode =
   "custom", obj_fun = , obj_names = )`. Each forward run hands the model output
   (the AEME object after the run) and the run's parameter table to `obj_fun`,
@@ -100,12 +105,11 @@
   replacement:
   * `download_era5_grib()` -> `metscale::download_era5_cds()`
   * `get_era5_isimip_point()` -> `metscale::download_era5_isimip_point()`
-  * `get_era5_land_point_nz()` -> `metscale::extract_era5_hourly_met()` /
-    `metscale::extract_era5_lake_met()` (note the mechanism differs: this
-    function calls the limnotrack LERNZmp API, its metscale replacements
-    read local ERA5-Land netCDF files)
   * `convert_era5_ncdf()` -> `metscale::convert_era5_netcdf()`
   * `read_grib_point()` -> `metscale::read_era5_grib_point()`
+
+  `get_era5_land_point_nz()`, which calls the limnotrack LERNZmp API, is not
+  deprecated and stays in `aemetools`.
 
 ## Breaking changes
 
