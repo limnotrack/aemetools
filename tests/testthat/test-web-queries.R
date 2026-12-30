@@ -22,6 +22,8 @@ test_that("can get layer value", {
 
 test_that("can get DEM raster tile", {
 
+  skip_if_no_web_service("tiles-cdn.koordinates.com", "LINZ_KEY")
+
   coords <-  nz_dem_metadata[2, ] |>
     sf::st_transform(crs = 4326) |>
     sf::st_centroid() |>
@@ -37,12 +39,13 @@ test_that("can get DEM raster tile", {
 
   ras <- get_raster_tile(x = x, layer_id = nz_dem_metadata$layer_id[2])
 
-  testthat::expect_true(is(ras, "SpatRaster"))
-  testthat::expect_equal(mean(terra::values(ras), na.rm = TRUE), 14.171946)
+  expect_valid_tile(ras, x)
 
 })
 
 test_that("can get aerial image raster tile", {
+
+  skip_if_no_web_service("tiles-cdn.koordinates.com", "LINZ_KEY")
 
   coords <- nz_aerial_imagery_metadata[2, ] |>
     sf::st_transform(crs = 4326) |>
@@ -61,12 +64,13 @@ test_that("can get aerial image raster tile", {
                          layer_id = nz_aerial_imagery_metadata$layer_id[2],
                          zoom = 16)
 
-  testthat::expect_true(is(ras, "SpatRaster"))
-  testthat::expect_equal(mean(terra::values(ras), na.rm = T), 122.2362)
+  expect_valid_tile(ras, x)
 
 })
 
 test_that("can get LINZ basemap raster tile", {
+
+  skip_if_no_web_service("basemaps.linz.govt.nz", "LINZ_BASEMAP_KEY")
 
   lon <- 175.337788
   lat <- -37.860736
@@ -77,9 +81,7 @@ test_that("can get LINZ basemap raster tile", {
     sf::st_as_sf()
   ras <- get_linz_basemap_tile(x = x, zoom = 14)
 
-  testthat::expect_true(is(ras, "SpatRaster"))
-  rast_mean <- round(mean(terra::values(ras), na.rm = TRUE))
-  testthat::expect_equal(rast_mean, 93)
+  expect_valid_tile(ras, x)
 
 })
 
@@ -148,7 +150,7 @@ test_that("can get LINZ lakes sf object", {
 test_that("can get tables from MfE", {
 
   lake_wq_status <- read_web_table(url = "https://data.mfe.govt.nz/",
-                                   layer_id = 109652, 
+                                   layer_id = 109652,
                                    key = Sys.getenv("MFE_KEY"))
 
   testthat::expect_true(is.data.frame(lake_wq_status))
