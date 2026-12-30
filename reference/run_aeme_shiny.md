@@ -12,7 +12,7 @@ run_aeme_shiny(aeme, param, path = ".", model_controls = NULL)
 
 - aeme:
 
-  Aeme object.
+  aeme; object.
 
 - param:
 
@@ -21,13 +21,11 @@ run_aeme_shiny(aeme, param, path = ".", model_controls = NULL)
 
 - path:
 
-  character; directory where input files are located. Defaults to the
-  path stored in `aeme`, or the current working directory if not set.
+  filepath; where input files are located relative to \`config\`.
 
 - model_controls:
 
-  data.frame; model configuration, typically loaded via
-  [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html).
+  dataframe; of configuration loaded from "model_controls.csv".
 
 ## Value
 

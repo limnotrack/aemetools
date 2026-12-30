@@ -22,7 +22,7 @@ plot_ensemble(
 
 - aeme:
 
-  Aeme object.
+  aeme; object.
 
 - model:
 

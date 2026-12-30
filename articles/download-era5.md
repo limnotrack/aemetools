@@ -51,7 +51,8 @@ ecmwfr::wf_set_key(key = Sys.getenv("CDS_KEY"),
 
 #### Point timeseries data
 
-The [`get_era5_isimip_point()`](../reference/get_era5_isimip_point.md)
+The
+[`get_era5_isimip_point()`](https://limnotrack.github.io/aemetools/reference/get_era5_isimip_point.md)
 function can be used to download ERA5 meteorological data for a specific
 point location. This uses the ISIMIP3a dataset which is a subset of the
 ERA5 dataset and is accessed via the [ISIMIP
@@ -75,9 +76,9 @@ years <- 2021
 vars <- c("MET_tmpair", "MET_pprain")
 
 met <- get_era5_isimip_point(lon, lat, years, vars)
-#> INFO [2026-06-17 00:05:15] job submitted
-#> INFO [2026-06-17 00:05:15] downloading
-#> INFO [2026-06-17 00:05:16] extracting
+#> INFO [2026-12-30 12:07:59] job submitted
+#> INFO [2026-12-30 12:07:59] downloading
+#> INFO [2026-12-30 12:08:00] extracting
 summary(met)
 #>       Date              MET_tmpair      MET_pprain      
 #>  Min.   :2021-01-01   Min.   :19.08   Min.   : 0.06125  
@@ -90,7 +91,8 @@ summary(met)
 
 #### GRIB files
 
-The [`download_era5_grib()`](../reference/download_era5_grib.md)
+The
+[`download_era5_grib()`](https://limnotrack.github.io/aemetools/reference/download_era5_grib.md)
 function can be used to download ERA5 meteorological data from the
 Copernicus Data Store (CDS). This function requires the latitude,
 longitude, variable, year, and month to be specified. The data will be
@@ -112,22 +114,33 @@ website](https://docs.ropensci.org/osmdata/).
 ``` r
 
 library(osmdata)
+#> Data (c) OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+#> connected to: https://maps.mail.ru/osm/tools/overpass/api/interpreter
 osm_data <- opq(bbox = "Sumatra, Indonesia") |> 
   add_osm_feature(key = "name:en", value = "Lake Toba", value_exact = FALSE) |> 
   osmdata_sf()
+#> Waiting 14.9993200302124 seconds
 
 # Extract lake polygon
 toba <- osm_data$osm_multipolygons |> 
   st_make_valid()
 toba
+#> Simple feature collection with 1 feature and 16 fields
+#> Geometry type: POLYGON
+#> Dimension:     XY
+#> Bounding box:  xmin: 98.51838 ymin: 2.318597 xmax: 99.15221 ymax: 2.903105
+#> Geodetic CRS:  WGS 84
+#>        osm_id       name
+#> 306034 306034 Danau Toba
+#>                                                                           description
+#> 306034 Lake and supervolcano caldera, last erupting about 67,500 to 75,500 years ago.
+#>        ele                                       image name:de   name:en
+#> 306034 900 https://photos.app.goo.gl/gM8jdz9oRP7zfybU7 Tobasee Lake Toba
+#>         name:fr name:hu    name:ru   name:tr natural         type water
+#> 306034 Lac Toba Toba-tó озеро Тоба Toba Gölü   water multipolygon  lake
+#>        wikidata     wikipedia                       geometry
+#> 306034  Q183360 id:Danau Toba POLYGON ((98.56084 2.769449...
 ```
-
-Sometimes the `osmdata` package can be a bit tricky to use and may get
-rate limit errors from the OpenStreetMap API. An alternative is to use
-the Nominatim API to download the shapefile for Lake Toba. This can be
-done using the
-[`st_read()`](https://r-spatial.github.io/sf/reference/st_read.html)
-function.
 
 Plot the location of Lake Toba.
 
@@ -156,9 +169,9 @@ tm_shape(coords) +
 
 Now we can download the ERA5 data for the 2m temperature for January
 2024. We can use the
-[`download_era5_grib()`](../reference/download_era5_grib.md) function to
-download the data using the shapefile we downloaded earlier or the
-latitude and longitude of the location.
+[`download_era5_grib()`](https://limnotrack.github.io/aemetools/reference/download_era5_grib.md)
+function to download the data using the shapefile we downloaded earlier
+or the latitude and longitude of the location.
 
 ``` r
 
@@ -200,10 +213,16 @@ r
 #> resolution  : 0.1, 0.1  (x, y)
 #> extent      : 98.45, 99.25, 2.25, 3.05  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat Coordinate System imported from GRIB file
-#> source      : reanalysis-era5-land_2m_temperature_hourly_2024_1_toba.grib
-#> names       : SFC (~e [C], SFC (~e [C], SFC (~e [C], SFC (~e [C], SFC (~e [C], SFC (~e [C], ...
+#> sources     : reanalysis-era5-land_2m_temperature_hourly_2024_1_toba.grib
+#> varnames    : 2T_0-SFC (2 metre temperature [C])
+#>               2T_0-SFC_2 (2 metre temperature [C])
+#>               2T_0-SFC_3 (2 metre temperature [C])
+#>               2T_0-SFC_4 (2 metre temperature [C])
+#>               2T_0-SFC_5 (2 metre temperature [C])
+#>               ...
+#> names       : 2T_0-SFC, 2T_0-SFC_2_1, 2T_0-SFC_2_2, 2T_0-SFC_2_3, 2T_0-SFC_2_4, 2T_0-SFC_2_5, ...
 #> unit        : C
-#> time        : 2024-01-01 00:00:00 to 2024-01-31 23:00:00 (744 steps)
+#> time        : 2024-01-01 00:00:00zUTC to 2024-01-31 23:00:00zUTC (744 steps)
 ```
 
 Hmmmmmmm… Ok, maybe these files are not that easy to read/understand. We
@@ -218,27 +237,21 @@ plet(r)
 
 As you can see it gives us a spatial grid of the 2m temperature for the
 month of January 2024. However it is at a 1-hour temporal resolution. We
-can use the [`read_grib_point()`](../reference/read_grib_point.md)
+can use the
+[`read_grib_point()`](https://limnotrack.github.io/aemetools/reference/read_grib_point.md)
 function to extract the timeseries data at a specific point location.
 
 ``` r
 
 df <- read_grib_point(file = files, shape = toba)
 head(df)
-#>              DateTime    value units
-#> 1 2024-01-01 00:00:00 293.0246     C
-#> 2 2024-01-01 01:00:00 293.3110     C
-#> 3 2024-01-01 02:00:00 293.9233     C
-#> 4 2024-01-01 03:00:00 294.9492     C
-#> 5 2024-01-01 04:00:00 296.1867     C
-#> 6 2024-01-01 05:00:00 297.0911     C
-#>                                                 variable short_name
-#> 1 SFC (Ground or water surface); 2 metre temperature [C]         2T
-#> 2 SFC (Ground or water surface); 2 metre temperature [C]         2T
-#> 3 SFC (Ground or water surface); 2 metre temperature [C]         2T
-#> 4 SFC (Ground or water surface); 2 metre temperature [C]         2T
-#> 5 SFC (Ground or water surface); 2 metre temperature [C]         2T
-#> 6 SFC (Ground or water surface); 2 metre temperature [C]         2T
+#>              DateTime    value units     variable short_name
+#> 1 2024-01-01 00:00:00 293.0246     C     2T_0-SFC         2T
+#> 2 2024-01-01 01:00:00 293.3110     C 2T_0-SFC_2_1         2T
+#> 3 2024-01-01 02:00:00 293.9233     C 2T_0-SFC_2_2         2T
+#> 4 2024-01-01 03:00:00 294.9492     C 2T_0-SFC_2_3         2T
+#> 5 2024-01-01 04:00:00 296.1867     C 2T_0-SFC_2_4         2T
+#> 6 2024-01-01 05:00:00 297.0911     C 2T_0-SFC_2_5         2T
 ```
 
 ## New Zealand
@@ -282,7 +295,7 @@ tm_shape(coords) +
 
 Now we can download the ERA5 data for the air temperature and
 precipitation for the years 2000-2001. We can use the
-[`get_era5_land_point_nz()`](../reference/get_era5_land_point_nz.md)
+[`get_era5_land_point_nz()`](https://limnotrack.github.io/aemetools/reference/get_era5_land_point_nz.md)
 function to download the data.
 
 The function will return a dataframe with the daily meteorological data
@@ -370,7 +383,7 @@ summary(met)
 
 The downloaded ERA5 data can be converted to other meteorological
 variables using the
-[`AEME::expand_met()`](https://limnotrack.com/reference/expand_met.html)
+[`AEME::expand_met()`](https://limnotrack.com/AEME/reference/expand_met.html)
 function. Which will calculate the following variables:
 
 - `MET_tmpdew`: Dew point temperature (°C)
@@ -387,15 +400,17 @@ and elevation of the site. Elevation is required to calculate the mean
 sea level pressure and cloud cover.
 
 We can access the elevation data using the
-[`get_dem_value()`](../reference/get_dem_value.md) function. This
-function uses the LINZ data service to obtain the elevation value for a
-given latitude and longitude using the national 8m digital elevation
-model (DEM) layer (ID: 51768).
+[`get_dem_value()`](https://limnotrack.github.io/aemetools/reference/get_dem_value.md)
+function. This function uses the LINZ data service to obtain the
+elevation value for a given latitude and longitude using the national 8m
+digital elevation model (DEM) layer (ID: 51768).
 
 This requires a LINZ API key which can be obtained by visiting the [LINZ
 website](https://data.linz.govt.nz/layer/51768-nz-8m-digital-elevation-model-2012/)
 and registering for an account. Then adding it to your R session using
-the [`add_linz_key()`](../reference/add_linz_key.md) function.
+the
+[`add_linz_key()`](https://limnotrack.github.io/aemetools/reference/add_linz_key.md)
+function.
 
 ``` r
 
@@ -411,7 +426,6 @@ variables.
 ``` r
 
 met <- AEME::expand_met(met, lat = lat, lon = lon, elev = elev)
-#> Warning in sqrt((1 - df$swr/df$Ho)/0.65): NaNs produced
 summary(met)
 #>       Date              MET_radswd        MET_radlwd      MET_cldcvr    
 #>  Min.   :2022-01-01   Min.   :  8.615   Min.   :186.7   Min.   :0.1580  
@@ -420,34 +434,41 @@ summary(met)
 #>  Mean   :2022-12-31   Mean   :164.618   Mean   :291.7   Mean   :0.7058  
 #>  3rd Qu.:2023-07-01   3rd Qu.:229.137   3rd Qu.:332.2   3rd Qu.:0.8738  
 #>  Max.   :2023-12-31   Max.   :386.774   Max.   :410.8   Max.   :1.0000  
-#>    MET_tmpair       MET_humrel      MET_tmpdew       MET_prvapr    
-#>  Min.   : 4.725   Min.   :50.18   Min.   :-2.106   Min.   : 5.242  
-#>  1st Qu.: 9.901   1st Qu.:74.78   1st Qu.: 6.845   1st Qu.: 9.918  
-#>  Median :12.941   Median :82.01   Median : 9.723   Median :12.059  
-#>  Mean   :12.899   Mean   :81.77   Mean   : 9.755   Mean   :12.455  
-#>  3rd Qu.:15.961   3rd Qu.:89.29   3rd Qu.:12.792   3rd Qu.:14.781  
-#>  Max.   :21.905   Max.   :99.71   Max.   :21.368   Max.   :25.445  
-#>    MET_prsttn      MET_prmslp       MET_wndspd      MET_wnddir     
-#>  Min.   :93756   Min.   : 96901   Min.   :0.079   Min.   :  0.909  
-#>  1st Qu.:96870   1st Qu.:100164   1st Qu.:1.517   1st Qu.: 77.121  
-#>  Median :97352   Median :100663   Median :2.375   Median :168.021  
-#>  Mean   :97314   Mean   :100637   Mean   :2.502   Mean   :173.417  
-#>  3rd Qu.:97879   3rd Qu.:101219   3rd Qu.:3.388   3rd Qu.:261.986  
-#>  Max.   :99473   Max.   :102904   Max.   :7.405   Max.   :358.476  
-#>    MET_wnduvu        MET_wnduvv        MET_pprain         MET_ppsnow
-#>  Min.   :-5.5620   Min.   :-4.8230   Min.   :  0.0000   Min.   :0   
-#>  1st Qu.:-1.3120   1st Qu.:-1.0967   1st Qu.:  0.1585   1st Qu.:0   
-#>  Median : 0.1795   Median : 0.1890   Median :  1.6595   Median :0   
-#>  Mean   : 0.2274   Mean   : 0.0712   Mean   :  8.1192   Mean   :0   
-#>  3rd Qu.: 1.8213   3rd Qu.: 1.2537   3rd Qu.: 10.5162   3rd Qu.:0   
-#>  Max.   : 5.7670   Max.   : 5.1660   Max.   :106.9180   Max.   :0
+#>    MET_tmpair       MET_airmax   MET_airmin   MET_dewmax   MET_dewmin
+#>  Min.   : 4.725   Min.   :0    Min.   :0    Min.   :0    Min.   :0   
+#>  1st Qu.: 9.901   1st Qu.:0    1st Qu.:0    1st Qu.:0    1st Qu.:0   
+#>  Median :12.941   Median :0    Median :0    Median :0    Median :0   
+#>  Mean   :12.899   Mean   :0    Mean   :0    Mean   :0    Mean   :0   
+#>  3rd Qu.:15.961   3rd Qu.:0    3rd Qu.:0    3rd Qu.:0    3rd Qu.:0   
+#>  Max.   :21.905   Max.   :0    Max.   :0    Max.   :0    Max.   :0   
+#>    MET_humrel      MET_tmpdew       MET_prvapr       MET_prsttn   
+#>  Min.   :50.18   Min.   :-2.106   Min.   : 5.242   Min.   :93756  
+#>  1st Qu.:74.78   1st Qu.: 6.845   1st Qu.: 9.918   1st Qu.:96870  
+#>  Median :82.01   Median : 9.723   Median :12.059   Median :97352  
+#>  Mean   :81.77   Mean   : 9.755   Mean   :12.455   Mean   :97314  
+#>  3rd Qu.:89.29   3rd Qu.:12.792   3rd Qu.:14.781   3rd Qu.:97879  
+#>  Max.   :99.71   Max.   :21.368   Max.   :25.445   Max.   :99473  
+#>    MET_prmslp       MET_wndspd      MET_wnddir        MET_wnduvu     
+#>  Min.   : 96901   Min.   :0.079   Min.   :  0.909   Min.   :-5.5620  
+#>  1st Qu.:100164   1st Qu.:1.517   1st Qu.: 77.121   1st Qu.:-1.3120  
+#>  Median :100663   Median :2.375   Median :168.021   Median : 0.1795  
+#>  Mean   :100637   Mean   :2.502   Mean   :173.417   Mean   : 0.2274  
+#>  3rd Qu.:101219   3rd Qu.:3.388   3rd Qu.:261.986   3rd Qu.: 1.8213  
+#>  Max.   :102904   Max.   :7.405   Max.   :358.476   Max.   : 5.7670  
+#>    MET_wnduvv        MET_pprain         MET_ppsnow
+#>  Min.   :-4.8230   Min.   :  0.0000   Min.   :0   
+#>  1st Qu.:-1.0967   1st Qu.:  0.1585   1st Qu.:0   
+#>  Median : 0.1890   Median :  1.6595   Median :0   
+#>  Mean   : 0.0712   Mean   :  8.1192   Mean   :0   
+#>  3rd Qu.: 1.2537   3rd Qu.: 10.5162   3rd Qu.:0   
+#>  Max.   : 5.1660   Max.   :106.9180   Max.   :0
 ```
 
 With these simple steps, you can download and derive meteorological data
 for your location of interest. This data can be used to drive
 hydrological and hydrodynamic models for your study area.
 
-Head over to the [AEME
-Inputs](https://limnotrack.com/AEME/articles/aeme-inputs.html) vignette
-to learn more about how to use the meteorological data to drive
+Head over to the [AEME Getting
+Started](https://limnotrack.github.io/AEME/articles/getting-started.html)
+vignette to learn more about how to use the meteorological data to drive
 hydrodynamic models.

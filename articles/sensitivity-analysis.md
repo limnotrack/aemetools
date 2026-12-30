@@ -43,9 +43,9 @@ inf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
 outf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
 model <- c("gotm_wet")
 aeme <- build_aeme(path = path, aeme = aeme,
-                   model = model, model_controls = model_controls,
-                   inf_factor = inf_factor, ext_elev = 5,
-                   use_bgc = TRUE)
+                       model = model, model_controls = model_controls,
+                       inf_factor = inf_factor, ext_elev = 5,
+                       use_bgc = TRUE)
 ```
 
 ## Description of Sensitivity Analysis method
@@ -91,29 +91,29 @@ param <- aeme_parameters |>
 param
 ```
 
-| model | file | name | value | min | max | group | index | module | var_sim |
-|:---|:---|:---|---:|---:|---:|:---|:---|:---|:---|
-| glm_aed | glm3.nml | light/Kw | 5.8e-01 | 0.100 | 5.52e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| glm_aed | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| glm_aed | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp |
-| glm_aed | glm3.nml | mixing/coef_mix_conv | 1.4e-01 | 0.100 | 2.00e-01 | NA | NA | hydrodynamic | HYD_thmcln |
-| glm_aed | glm3.nml | mixing/coef_wind_stir | 2.1e-01 | 0.200 | 3.00e-01 | NA | NA | hydrodynamic | HYD_thmcln |
-| glm_aed | glm3.nml | mixing/coef_mix_shear | 1.4e-01 | 0.100 | 2.00e-01 | NA | NA | hydrodynamic | HYD_thmcln |
-| glm_aed | glm3.nml | mixing/coef_mix_turb | 5.6e-01 | 0.200 | 7.00e-01 | NA | NA | hydrodynamic | HYD_thmcln |
-| glm_aed | glm3.nml | mixing/coef_mix_hyp | 7.4e-01 | 0.400 | 8.00e-01 | NA | NA | hydrodynamic | HYD_thmcln |
-| glm_aed | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | NA | NA | hydrodynamic | LKE_lvlwtr |
-| gotm_wet | gotm.yaml | turbulence/turb_param/k_min | 6.0e-07 | 0.000 | 1.00e-05 | NA | NA | hydrodynamic | HYD_thmcln |
-| gotm_wet | gotm.yaml | light_extinction/A/constant_value | 5.5e-01 | 0.395 | 6.59e-01 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| gotm_wet | gotm.yaml | light_extinction/g1/constant_value | 5.9e-01 | 0.440 | 7.40e-01 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| gotm_wet | gotm.yaml | light_extinction/g2/constant_value | 2.0e-01 | 0.050 | 2.70e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| gotm_wet | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| gotm_wet | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp |
-| gotm_wet | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | NA | NA | hydrodynamic | LKE_lvlwtr |
-| dy_cd | cfg | light_extinction_coefficient/7 | 9.0e-01 | 0.100 | 1.40e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| dy_cd | dyresm3p1.par | vert_mix_coeff/15 | 2.0e+02 | 50.000 | 7.50e+02 | NA | NA | hydrodynamic | HYD_thmcln |
-| dy_cd | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp\|HYD_thmcln |
-| dy_cd | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | NA | NA | hydrodynamic | HYD_temp |
-| dy_cd | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | NA | NA | hydrodynamic | LKE_lvlwtr |
+| model | file | name | value | min | max | module | group |
+|:---|:---|:---|---:|---:|---:|:---|:---|
+| glm_aed | glm3.nml | light/Kw | 5.8e-01 | 0.100 | 5.52e+00 | hydrodynamic | NA |
+| glm_aed | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| glm_aed | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| glm_aed | glm3.nml | mixing/coef_mix_conv | 1.4e-01 | 0.100 | 2.00e-01 | hydrodynamic | NA |
+| glm_aed | glm3.nml | mixing/coef_wind_stir | 2.1e-01 | 0.200 | 3.00e-01 | hydrodynamic | NA |
+| glm_aed | glm3.nml | mixing/coef_mix_shear | 1.4e-01 | 0.100 | 2.00e-01 | hydrodynamic | NA |
+| glm_aed | glm3.nml | mixing/coef_mix_turb | 5.6e-01 | 0.200 | 7.00e-01 | hydrodynamic | NA |
+| glm_aed | glm3.nml | mixing/coef_mix_hyp | 7.4e-01 | 0.400 | 8.00e-01 | hydrodynamic | NA |
+| glm_aed | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | hydrodynamic | NA |
+| gotm_wet | gotm.yaml | turbulence/turb_param/k_min | 6.0e-07 | 0.000 | 1.00e-05 | hydrodynamic | NA |
+| gotm_wet | gotm.yaml | light_extinction/A/constant_value | 5.5e-01 | 0.395 | 6.59e-01 | hydrodynamic | NA |
+| gotm_wet | gotm.yaml | light_extinction/g1/constant_value | 5.9e-01 | 0.440 | 7.40e-01 | hydrodynamic | NA |
+| gotm_wet | gotm.yaml | light_extinction/g2/constant_value | 2.0e-01 | 0.050 | 2.70e+00 | hydrodynamic | NA |
+| gotm_wet | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| gotm_wet | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| gotm_wet | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | hydrodynamic | NA |
+| dy_cd | cfg | light_extinction_coefficient/7 | 9.0e-01 | 0.100 | 1.40e+00 | hydrodynamic | NA |
+| dy_cd | dyresm3p1.par | vert_mix_coeff/15 | 2.0e+02 | 50.000 | 7.50e+02 | hydrodynamic | NA |
+| dy_cd | met | MET_wndspd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| dy_cd | met | MET_radswd | 1.0e+00 | 0.700 | 1.30e+00 | hydrodynamic | NA |
+| dy_cd | inf | inflow | 1.0e+00 | 0.500 | 2.50e+00 | hydrodynamic | NA |
 
 ## Sensitivity analysis setup
 
@@ -166,29 +166,18 @@ for the sensitivity analysis are as follows:
 
 ``` r
 
-?create_sa_control
+?create_control
 ```
 
-|                   |                 |
-|-------------------|----------------:|
-| create_sa_control | R Documentation |
+|                |                 |
+|----------------|----------------:|
+| create_control | R Documentation |
 
-## Create control list for sensitivity analysis
+## Create control list for calibration or sensitivity analysis
 
 ### Arguments
 
-|  |  |
-|----|----|
-| `file_type` | Character. Output type: `"csv"` or `"db"`. Default `"db"`. |
-| `file_name` | Character. Output file name. Defaults to `"results.db"` (db) or `"simulation_metadata.csv"` (csv). |
-| `file_dir` | Character. Output directory. Default `"calib_sa"`. |
-| `na_value` | Numeric. Penalty value substituted for `NA` fit values during optimisation to discourage parameter sets that produce invalid model output. Default `999`. |
-| `parallel` | Logical. Run in parallel? Default `TRUE`. |
-| `ncore` | Integer. Number of cores if `parallel = TRUE`. Default `parallel::detectCores() - 1`. |
-| `timeout` | Numeric. Max runtime in seconds. Default `Inf`. |
-| `N` | Integer. Base sample size. |
-| `vars_sim` | Named list describing output variables. |
-| `...` | Must be empty. Additional arguments are not allowed. |
+[TABLE]
 
 Here is an example for examining surface temperature (surf_temp) in the
 months December to February, bottom temperature (bot_temp), (10 - 13 m)
@@ -197,22 +186,22 @@ the summer period.
 
 ``` r
 
-ctrl <- create_sa_control(N = 2^4, ncore = 2, na_value = 999,
-                          parallel = TRUE, file_name = "results.db",
-                          vars_sim = list(
-                            surf_temp = list(var = "HYD_temp",
-                                             month = c(12, 1:2),
-                                             depth_range = c(0, 2) 
-                            ),
-                            bot_temp = list(var = "HYD_temp",
-                                            month = c(12, 1:2),
-                                            depth_range = c(10, 13)
-                            ),
-                            surf_chla = list(var = "PHY_tchla",
-                                             month = c(12, 1:2),
-                                             depth_range = c(0, 2)
-                            )
-                          )
+ctrl <- create_control(method = "sa", N = 2^4, ncore = 2, na_value = 999,
+                       parallel = TRUE, file_name = "results.db",
+                       vars_sim = list(
+                         surf_temp = list(var = "HYD_temp",
+                                          month = c(12, 1:2),
+                                          depth_range = c(0, 2) 
+                         ),
+                         bot_temp = list(var = "HYD_temp",
+                                         month = c(12, 1:2),
+                                         depth_range = c(10, 13)
+                         ),
+                         surf_chla = list(var = "PHY_tchla",
+                                          month = c(12, 1:2),
+                                          depth_range = c(0, 2)
+                         )
+                       )
 )
 ```
 
@@ -237,12 +226,12 @@ takes the following arguments:
 
 |  |  |
 |----|----|
-| `aeme` | Aeme object. |
-| `model` | character vector; models to use. One or more of `"dy_cd"`, `"glm_aed"`, `"gotm_wet"`. Defaults to all models if not found in `aeme`. |
+| `aeme` | aeme; object. |
+| `path` | filepath; where input files are located relative to 'config'. |
 | `param` | dataframe; of parameters read in from a csv file. Requires the columns c("model", "file", "name", "value", "min", "max", "log") |
+| `model` | string; for which model to calibrate. Only one model can be passed. Options are c("dy_cd", "glm_aed" and "gotm_wet"). |
+| `model_controls` | dataframe; of configuration loaded from "model_controls.csv". |
 | `FUN_list` | list of functions; named according to the variables in the `vars_sim`. Funtions are of the form `⁠function(df)⁠` which will be used to calculate model fit. If NULL, uses mean absolute error (MAE). |
-| `path` | character; directory where input files are located. Defaults to the path stored in `aeme`, or the current working directory if not set. |
-| `model_controls` | data.frame; model configuration, typically loaded via [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html). |
 | `ctrl` | list; of controls for sensitivity analysis function created using the `create_control` function. See create_control for more details. |
 | `param_df` | dataframe; of parameters to be used in the calibration. Requires the columns c("model", "file", "name", "value", "min", "max"). This is used to restart from a previous calibration. |
 
@@ -254,14 +243,9 @@ The `sa_aeme` function writes the results to the file specified. The
 # Run sensitivity analysis AEME model
 sim_id <- sa_aeme(aeme = aeme, path = path, param = param,
                   model = model, ctrl = ctrl, FUN_list = FUN_list)
-#> ℹ Extracting variable indices for "gotm_wet" modelled 
-#> variables "HYD_temp" and "PHY_tchla". [2026-06-17 00:06:14]
-#> ✔ Variable indices extracted for "gotm_wet". 
-#> [2026-06-17 00:06:19]
-#> ℹ Starting parallel sensitivity analysis for 
-#> "gotm_wet" using 2 cores with 
-#> 144 parameter sets. 
-#> [2026-06-17 00:06:19]
+#> Extracting indices for gotm_wet modelled variables [2026-12-30 12:09:30]
+#> Complete! [2026-12-30 12:09:34]
+#> Running sensitivity analysis in parallel for gotm_wet using 2 cores with 144 parameter sets [2026-12-30 12:09:34]
 #>        turbulence/turb_param/k_min light_extinction/A/constant_value
 #> mean                     4.851e-06                           0.52760
 #> median                   5.000e-06                           0.52700
@@ -274,11 +258,16 @@ sim_id <- sa_aeme(aeme = aeme, path = path, param = param,
 #> mean       0.9965     0.9983 1.4930
 #> median     1.0000     1.0000 1.5000
 #> sd         0.1619     0.1606 0.5311
-#> ✔ Parallel sensitivity analysis for 
-#> "gotm_wet" completed. 
-#> [2026-06-17 00:13:08]
-#> Writing output for generation 1 to results.db with sim ID:
-#> "LID45819_gotmwet_S_001" [2026-06-17 00:13:08]
+#> Completed gotm_wet! [2026-12-30 12:15:13]
+#> Writing output for generation 1 to results.db with sim ID: 45819_gotmwet_S_001 [2026-12-30 12:15:13]
+#> duckdb keeps downloaded extensions and secrets in a temporary directory:
+#> ℹ C:\Users\RUNNER~1\AppData\Local\Temp\RtmpIJ8sfB/duckdb
+#> This is removed when the R session ends.
+#> • Extensions are re-downloaded each session.
+#> • Secrets are lost.
+#> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
+#> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
+#> ℹ See ?duckdb_storage for details and alternatives.
 ```
 
 ## Reading sensitivity analysis results
@@ -294,8 +283,16 @@ This function takes the following arguments:
 
 # Read in sensitivity analysis results
 sa_res <- read_sa(ctrl = ctrl, sim_id = sim_id, R = 10^3)
+#> duckdb keeps downloaded extensions and secrets in a temporary directory:
+#> ℹ C:\Users\RUNNER~1\AppData\Local\Temp\RtmpIJ8sfB/duckdb
+#> This is removed when the R session ends.
+#> • Extensions are re-downloaded each session.
+#> • Secrets are lost.
+#> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
+#> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
+#> ℹ See ?duckdb_storage for details and alternatives.
 names(sa_res)
-#> [1] "LID45819_gotmwet_S_001"
+#> [1] "45819_gotmwet_S_001"
 ```
 
 The `read_sa` function returns a list for each simulation id provided.
@@ -313,12 +310,12 @@ head(sa_res[[1]]$df)
 
 | sim_id | model | run | gen | parameter_name | parameter_value | fit_type | fit_value | label |
 |:---|:---|---:|---:|:---|---:|:---|---:|:---|
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | surf_temp | 22.01950 | k_min |
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | bot_temp | 20.45190 | k_min |
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | surf_chla | 6.30335 | k_min |
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | surf_temp | 22.01950 | A |
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | bot_temp | 20.45190 | A |
-| LID45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | surf_chla | 6.30335 | A |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | surf_temp | 21.91650 | k_min |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | bot_temp | 20.22430 | k_min |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/turbulence/turb_param/k_min | 0.000005 | surf_chla | 6.24598 | k_min |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | surf_temp | 21.91650 | A |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | bot_temp | 20.22430 | A |
+| 45819_gotmwet_S_001 | gotm_wet | 1 | 1 | NA/light_extinction/A/constant_value | 0.527000 | surf_chla | 6.24598 | A |
 
 - `sobol_indices`: list of the Sobol indices for each variable an it’s
   senstivity to the parameters.
@@ -332,23 +329,23 @@ sa_res[[1]]$sobol_indices
 #> 
 #> Total number of model runs: 144 
 #> 
-#> Sum of first order indices: 0.3206746 
+#> Sum of first order indices: 2.127721 
 #>        original         bias  std.error        low.ci     high.ci sensitivity
 #>           <num>        <num>      <num>         <num>       <num>      <char>
-#>  1:  0.72122421 -0.034290697 4.86841955  -8.786412081 10.29744189          Si
-#>  2:  0.20719401  0.084540248 1.26781558  -2.362219112  2.60752664          Si
-#>  3: -0.05724134 -0.129400043 3.95352850  -7.676614765  7.82093218          Si
-#>  4:  0.24969519 -0.235065223 6.40771640 -12.074132940 13.04365378          Si
-#>  5: -0.47780319 -0.049196860 5.52067934 -11.248939006 10.39172635          Si
-#>  6: -1.43071712 -0.185203358 6.04303904 -13.089652642 10.59862511          Si
-#>  7:  1.10832282 -0.096480806 7.01270472 -12.539845060 14.94945231          Si
-#>  8:  0.47050860  0.033850790 0.22830235  -0.010806583  0.88412220          Ti
-#>  9:  0.03239055  0.002536372 0.01207715   0.006183399  0.05352496          Ti
-#> 10:  0.30790777  0.026389848 0.15214490  -0.016680603  0.57971646          Ti
-#> 11:  0.74368494  0.050871375 0.23890742   0.224563631  1.16106349          Ti
-#> 12:  0.51473041  0.047548270 0.17903360   0.116282734  0.81808155          Ti
-#> 13:  0.62936788  0.056466592 0.20550485   0.170119190  0.97568339          Ti
-#> 14:  0.87657526  0.058177138 0.31081037   0.209220993  1.42757526          Ti
+#>  1:  0.49083628 -0.025826140 4.89872502  -9.084662190 10.11798702          Si
+#>  2: -0.04096671  0.067685224 1.21898746  -2.497823443  2.28051958          Si
+#>  3:  0.43322929 -0.053266339 3.89464012  -7.146858741  8.11985000          Si
+#>  4:  0.51255738 -0.145059341 6.41476732 -11.915096190 13.23032964          Si
+#>  5:  0.13530236  0.063750795 5.47713400 -10.663433815 10.80653695          Si
+#>  6: -0.75341857 -0.060804981 6.01386636 -12.479575072 11.09434788          Si
+#>  7:  1.35018080 -0.018078639 6.91436812 -12.183653048 14.92017193          Si
+#>  8:  0.47583080  0.034146451 0.22891666  -0.006984053  0.89035275          Ti
+#>  9:  0.02898283  0.002515951 0.01156242   0.003804956  0.04912881          Ti
+#> 10:  0.30216373  0.025931493 0.15367313  -0.024961561  0.57742604          Ti
+#> 11:  0.74838557  0.051558761 0.24670791   0.213288201  1.18036543          Ti
+#> 12:  0.50914266  0.047275673 0.18225032   0.104662919  0.81907106          Ti
+#> 13:  0.62928751  0.057090478 0.21032292   0.159971690  0.98442238          Ti
+#> 14:  0.85658482  0.056247565 0.29857362   0.215143709  1.38553080          Ti
 #>     parameters
 #>         <char>
 #>  1:      k_min
@@ -372,23 +369,23 @@ sa_res[[1]]$sobol_indices
 #> 
 #> Total number of model runs: 144 
 #> 
-#> Sum of first order indices: 9.025818 
-#>        original         bias std.error      low.ci    high.ci sensitivity
-#>           <num>        <num>     <num>       <num>      <num>      <char>
-#>  1:  0.37413919  0.790407696 4.1971249 -8.64248213  7.8099451          Si
-#>  2: -0.03137609  0.615329699 2.8122759 -6.15866535  4.8652538          Si
-#>  3:  0.33263029  0.539591201 3.7762627 -7.60829982  7.1943780          Si
-#>  4:  4.54905104  0.169593685 4.9180786 -5.25979954 14.0187143          Si
-#>  5:  0.42967883  0.288710974 4.0856378 -7.86673513  8.1486708          Si
-#>  6:  1.46326416  0.218574908 4.0565237 -6.70595101  9.1953295          Si
-#>  7:  1.90843079  0.344978053 4.8046181 -7.85342572 10.9803312          Si
-#>  8:  0.54890704  0.029232004 0.2461940  0.03714374  1.0022063          Ti
-#>  9:  0.29791672 -0.003920685 0.1769863 -0.04504931  0.6487241          Ti
-#> 10:  0.37806087  0.051555322 0.1810923 -0.02842875  0.6814398          Ti
-#> 11:  0.83886065  0.056010846 0.3197194  0.15621136  1.4094882          Ti
-#> 12:  0.45506496  0.056597648 0.1726784  0.06002388  0.7369108          Ti
-#> 13:  0.38240596  0.076593525 0.2144628 -0.11452695  0.7261518          Ti
-#> 14:  0.57995445  0.091005135 0.2408900  0.01681365  0.9610850          Ti
+#> Sum of first order indices: 10.79209 
+#>       original         bias std.error      low.ci    high.ci sensitivity
+#>          <num>        <num>     <num>       <num>      <num>      <char>
+#>  1:  0.1626769  0.718806860 3.9716235 -8.34036888  7.2281091          Si
+#>  2: -0.2018673  0.540606294 2.6638272 -5.96347900  4.4785318          Si
+#>  3:  0.9184955  0.679296074 3.7781129 -7.16576585  7.6441647          Si
+#>  4:  4.5767636  0.190991900 4.6815851 -4.78996648 13.5615099          Si
+#>  5:  1.1747192  0.494180183 3.9770148 -7.11426674  8.4753448          Si
+#>  6:  2.1405822  0.426202491 3.8650435 -5.86096628  9.2897258          Si
+#>  7:  2.0207200  0.408100667 4.4299077 -7.06984028 10.2950790          Si
+#>  8:  0.5592932  0.029894877 0.2518134  0.03585318  1.0229435          Ti
+#>  9:  0.3216517 -0.006350182 0.1902465 -0.04487443  0.7008782          Ti
+#> 10:  0.4023476  0.051262616 0.1999342 -0.04077886  0.7429489          Ti
+#> 11:  0.8612998  0.053424933 0.3458418  0.13003746  1.4857123          Ti
+#> 12:  0.4667618  0.055546307 0.1922529  0.03440674  0.7880242          Ti
+#> 13:  0.3721075  0.075105502 0.2211737 -0.13649057  0.7304946          Ti
+#> 14:  0.5265778  0.089222981 0.2401321 -0.03329550  0.9080051          Ti
 #>     parameters
 #>         <char>
 #>  1:      k_min
@@ -412,23 +409,23 @@ sa_res[[1]]$sobol_indices
 #> 
 #> Total number of model runs: 144 
 #> 
-#> Sum of first order indices: 3.233144 
-#>         original          bias std.error      low.ci   high.ci sensitivity
-#>            <num>         <num>     <num>       <num>     <num>      <char>
-#>  1: -0.002503246  0.0522715818 0.4359567 -0.90923416 0.7996845          Si
-#>  2:  0.774250661  0.0295139992 0.9321852 -1.08231272 2.5717860          Si
-#>  3:  0.724325074  0.0035189843 0.7669506 -0.78238953 2.2240017          Si
-#>  4: -0.133499208 -0.0991347331 0.8549520 -1.71003956 1.6413106          Si
-#>  5:  0.914881318  0.0303404251 0.8516529 -0.78466813 2.5537499          Si
-#>  6:  0.286532041 -0.0464975138 0.6492170 -0.93941237 1.6054715          Si
-#>  7:  0.669156980  0.0008284024 0.7878020 -0.87573492 2.2123921          Si
-#>  8:  0.168081292  0.0302971304 0.1658199 -0.18721687 0.4627852          Ti
-#>  9:  0.790348215  0.0489608681 0.4023918 -0.04728601 1.5300607          Ti
-#> 10:  0.427973423  0.0111512380 0.3459948 -0.26131522 1.0949596          Ti
-#> 11:  0.601457755  0.0274285945 0.1753015  0.23044461 0.9176137          Ti
-#> 12:  0.668349479  0.0015873502 0.3182152  0.04307179 1.2904525          Ti
-#> 13:  0.435730658 -0.0032938535 0.1347648  0.17489042 0.7031586          Ti
-#> 14:  0.619513055  0.0153181920 0.1978334  0.21644860 0.9919411          Ti
+#> Sum of first order indices: 1.550933 
+#>        original       bias std.error     low.ci   high.ci sensitivity
+#>           <num>      <num>     <num>      <num>     <num>      <char>
+#>  1:  0.32269124 0.01023520 0.5659217 -0.7967301 1.4216422          Si
+#>  2:  1.05027188 0.11306256 0.9990551 -1.0209026 2.8953213          Si
+#>  3: -0.30316633 0.29567904 1.0323232 -2.6221617 1.4244709          Si
+#>  4: -0.15825364 0.36295002 1.2030186 -2.8790767 1.8366694          Si
+#>  5: -0.01156204 0.37263086 1.2558619 -2.8456370 2.0772512          Si
+#>  6:  0.29820771 0.49429548 1.7427490 -3.6118130 3.2196375          Si
+#>  7:  0.35274448 0.56672764 1.7669414 -3.6771247 3.2491584          Si
+#>  8:  0.18557630 0.03732472 0.1514318 -0.1485494 0.4450525          Ti
+#>  9:  0.76615571 0.15992460 0.5411401 -0.4543841 1.6668463          Ti
+#> 10:  0.61202724 0.11811155 0.4088231 -0.3073628 1.2951942          Ti
+#> 11:  0.78401451 0.18349901 0.5937370 -0.5631877 1.7642187          Ti
+#> 12:  0.84361060 0.19849079 0.6142423 -0.5587730 1.8490126          Ti
+#> 13:  1.53857955 0.46191530 1.7958231 -2.4430844 4.5964129          Ti
+#> 14:  1.48390095 0.50695979 1.6213401 -2.2008271 4.1547094          Ti
 #>     parameters
 #>         <char>
 #>  1:      k_min
@@ -454,18 +451,18 @@ sa_res[[1]]$sobol_indices
 sa_res[[1]]$sobol_dummy
 #> $surf_temp
 #>   original          bias  std.error   low.ci  high.ci sensitivity parameters
-#> 1 1.975381 -0.0000489470 0.03920176 1.898596 2.052264          Si      dummy
-#> 2 0.000000  0.0009381177 0.41946567 0.000000 0.000000          Ti      dummy
+#> 1 1.973813 -9.618136e-05 0.03948901 1.896512 2.051306          Si      dummy
+#> 2 0.000000  7.459994e-04 0.42578510 0.000000 0.000000          Ti      dummy
 #> 
 #> $bot_temp
-#>   original        bias std.error   low.ci   high.ci sensitivity parameters
-#> 1 1.819688 0.003961086 0.0884193 1.642429 1.9890259          Si      dummy
-#> 2 0.000000 0.005958959 0.6533806 0.000000 0.2614724          Ti      dummy
+#>   original        bias  std.error   low.ci   high.ci sensitivity parameters
+#> 1 1.788663 0.004781789 0.09725557 1.593264 1.9744986          Si      dummy
+#> 2 0.000000 0.003311261 0.68567059 0.000000 0.3838079          Ti      dummy
 #> 
 #> $surf_chla
 #>    original        bias std.error low.ci   high.ci sensitivity parameters
-#> 1 0.3053016 0.054607761 0.1600750      0 0.5644351          Si      dummy
-#> 2 0.0000000 0.006879824 0.7284007      0 1.1382814          Ti      dummy
+#> 1 0.4045744  0.08401036 0.2742260      0 0.8580371          Si      dummy
+#> 2 0.0000000 -0.08171439 0.8925427      0 1.2171421          Ti      dummy
 ```
 
 ## Visualising sensitivity analysis results
@@ -489,7 +486,7 @@ output for each variable.
 
 # Plot sensitivity analysis results
 plot_uncertainty(sa_res)
-#> Dropped 0 NA's from 432 rows for sim_id LID45819_gotmwet_S_001
+#> Dropped 0 NA's from 432 rows for sim_id 45819_gotmwet_S_001
 ```
 
 ![](sensitivity-analysis_files/figure-html/plot-sa-uncertainty-1.png)
@@ -547,26 +544,15 @@ pl[[1]][3]
 
 ![](sensitivity-analysis_files/figure-html/plot-sa-multiscatter-3.png)
 
-|                   |                 |
-|-------------------|----------------:|
-| create_sa_control | R Documentation |
+|                |                 |
+|----------------|----------------:|
+| create_control | R Documentation |
 
-## Create control list for sensitivity analysis
+## Create control list for calibration or sensitivity analysis
 
 ### Arguments
 
-|  |  |
-|----|----|
-| `file_type` | Character. Output type: `"csv"` or `"db"`. Default `"db"`. |
-| `file_name` | Character. Output file name. Defaults to `"results.db"` (db) or `"simulation_metadata.csv"` (csv). |
-| `file_dir` | Character. Output directory. Default `"calib_sa"`. |
-| `na_value` | Numeric. Penalty value substituted for `NA` fit values during optimisation to discourage parameter sets that produce invalid model output. Default `999`. |
-| `parallel` | Logical. Run in parallel? Default `TRUE`. |
-| `ncore` | Integer. Number of cores if `parallel = TRUE`. Default `parallel::detectCores() - 1`. |
-| `timeout` | Numeric. Max runtime in seconds. Default `Inf`. |
-| `N` | Integer. Base sample size. |
-| `vars_sim` | Named list describing output variables. |
-| `...` | Must be empty. Additional arguments are not allowed. |
+[TABLE]
 
 |         |                 |
 |---------|----------------:|
@@ -578,11 +564,11 @@ pl[[1]][3]
 
 |  |  |
 |----|----|
-| `aeme` | Aeme object. |
-| `model` | character vector; models to use. One or more of `"dy_cd"`, `"glm_aed"`, `"gotm_wet"`. Defaults to all models if not found in `aeme`. |
+| `aeme` | aeme; object. |
+| `path` | filepath; where input files are located relative to 'config'. |
 | `param` | dataframe; of parameters read in from a csv file. Requires the columns c("model", "file", "name", "value", "min", "max", "log") |
+| `model` | string; for which model to calibrate. Only one model can be passed. Options are c("dy_cd", "glm_aed" and "gotm_wet"). |
+| `model_controls` | dataframe; of configuration loaded from "model_controls.csv". |
 | `FUN_list` | list of functions; named according to the variables in the `vars_sim`. Funtions are of the form `⁠function(df)⁠` which will be used to calculate model fit. If NULL, uses mean absolute error (MAE). |
-| `path` | character; directory where input files are located. Defaults to the path stored in `aeme`, or the current working directory if not set. |
-| `model_controls` | data.frame; model configuration, typically loaded via [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html). |
 | `ctrl` | list; of controls for sensitivity analysis function created using the `create_control` function. See create_control for more details. |
 | `param_df` | dataframe; of parameters to be used in the calibration. Requires the columns c("model", "file", "name", "value", "min", "max"). This is used to restart from a previous calibration. |

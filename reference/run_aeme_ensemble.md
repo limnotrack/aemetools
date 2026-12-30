@@ -9,7 +9,7 @@ run_aeme_ensemble(
   aeme,
   model,
   n = 10,
-  dist = c("norm", "unif"),
+  dist = "norm",
   path = ".",
   parallel = FALSE,
   ncore = NULL,
@@ -22,13 +22,12 @@ run_aeme_ensemble(
 
 - aeme:
 
-  Aeme object.
+  aeme; object.
 
 - model:
 
-  character vector; models to use. One or more of `"dy_cd"`,
-  `"glm_aed"`, `"gotm_wet"`. Defaults to all models if not found in
-  `aeme`.
+  string; for which model to calibrate. Only one model can be passed.
+  Options are c("dy_cd", "glm_aed" and "gotm_wet").
 
 - n:
 
@@ -41,8 +40,7 @@ run_aeme_ensemble(
 
 - path:
 
-  character; directory where input files are located. Defaults to the
-  path stored in `aeme`, or the current working directory if not set.
+  filepath; where input files are located relative to \`config\`.
 
 - parallel:
 
@@ -64,4 +62,4 @@ run_aeme_ensemble(
 
 ## Value
 
-an `aeme` object with model output loaded.
+an \`aeme\` object with model output loaded.

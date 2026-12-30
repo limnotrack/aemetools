@@ -30,15 +30,15 @@ check_api_status()
 
 There are shape files for all lakes in the LimnoTrack database. These
 can be accessed using the
-[`get_lake_shape()`](../reference/get_lake_shape.md) function. You need
-to provide the lake ID (e.g. FENZ ID or Lernzmp ID).
+[`get_lake_shape()`](https://limnotrack.github.io/aemetools/reference/get_lake_shape.md)
+function. You need to provide the lake ID (e.g. FENZ ID or Lernzmp ID).
 
 ``` r
 
 lake <- get_lake_shape(id = 15022)
 print(lake)
 #> Simple feature collection with 1 feature and 14 fields
-#> Geometry type: POLYGON
+#> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
 #> Bounding box:  xmin: 1799818 ymin: 5813534 xmax: 1800664 ymax: 5814705
 #> Projected CRS: NZGD2000 / New Zealand Transverse Mercator 2000
@@ -47,7 +47,7 @@ print(lake)
 #>   gm_type              name_final       dv   z_mean lernzmp_id
 #> 1    Peat Rotoroa (Hamilton Lake) 1.248453 2.412844   LID15022
 #>                         geometry
-#> 1 POLYGON ((1800633 5813535, ...
+#> 1 MULTIPOLYGON (((1800633 581...
 ```
 
 ``` r
@@ -60,10 +60,10 @@ tm_shape(lake) +
 ## Lake catchment data
 
 Lake catchment data can be accessed using the
-[`get_catchment_data()`](../reference/get_catchment_data.md) function.
-You need to provide the lake ID (e.g. FENZ ID or Lernzmp ID). The
-downloaded data is a list which includes the catchment, reaches, lakes,
-subcatchments, and LCDB data.
+[`get_catchment_data()`](https://limnotrack.github.io/aemetools/reference/get_catchment_data.md)
+function. You need to provide the lake ID (e.g. FENZ ID or Lernzmp ID).
+The downloaded data is a list which includes the catchment, reaches,
+lakes, subcatchments, and LCDB data.
 
 ``` r
 
@@ -92,81 +92,59 @@ tm_shape(catchment$catchment, name = "Catchment") +
 For many lakes in the LimnoTrack database, there is an associated Aeme
 object that contains model parameters and other information. You can
 access the Aeme object using the
-[`get_aeme()`](../reference/get_aeme.md) function. You need to provide
-the lake ID (e.g. FENZ ID or Lernzmp ID).
+[`get_aeme()`](https://limnotrack.github.io/aemetools/reference/get_aeme.md)
+function. You need to provide the lake ID (e.g. FENZ ID or Lernzmp ID).
 
 ``` r
 
 aeme <- get_aeme(id = 15022)
 aeme
+#>             AEME 
+#> -------------------------------------------------------------------
+#>   Lake
+#> RotoroaHamilton (ID: LID15022); Lat: -37.8; Lon: 175.27; Elev: 38m; Depth: 5.8m;
+#> Area: 536716 m2
+#> -------------------------------------------------------------------
+#>   Time
+#> Start: 2013-07-01; Stop: 2023-06-30; Time step: 3600
+#>  Spin up (days): GLM: 1095; GOTM: 1095; DYRESM: 1095
+#> -------------------------------------------------------------------
+#>   Configuration
+#>     Model controls: Present
+#>     Use biogeochemical model: 
+#>           Physical   |   Biogeochemical
+#> DY-CD    : Absent     |   Absent 
+#> GLM-AED  : Present    |   Present
+#> GOTM-WET : Present    |   Present
+#> -------------------------------------------------------------------
+#>   Observations
+#> Lake: Present; Level: Absent
+#> -------------------------------------------------------------------
+#>   Input
+#> Inital profile: Present; Inital depth: 5.798m; Hypsograph: Present (n=33);
+#> Meteo: Present; Use longwave: TRUE; Kw: 1.075949
+#> -------------------------------------------------------------------
+#>   Inflows
+#> Data: Present; Scaling factors: DY-CD: 1; GLM-AED: 1; GOTM-WET: 1
+#> -------------------------------------------------------------------
+#>   Outflows
+#> Data: Present; Scaling factors: DY-CD: 1; GLM-AED: 1; GOTM-WET: 1
+#> -------------------------------------------------------------------
+#>   Water balance
+#> Method: 2; Use: obs; Modelled: Absent; Water balance: Present
+#> -------------------------------------------------------------------
+#>   Parameters: 
+#> Number of parameters: 0
+#> -------------------------------------------------------------------
+#>   Output: 
 #> 
-#> ── AEME ────────────────────────────────────────────────────────────────────────
-#> 
-#> ── Lake ──
-#> 
-#> RotoroaHamilton (ID: LID15022)
-#> • Lat: -37.8; Lon: 175.27
-#> • Elev: 38m; Depth: 5.8m; Area: 536716 m2
-#> 
-#> ── Time ──
-#> 
-#> • Start: 2013-07-01; Stop: 2023-06-30; Time step: 3600
-#> • Spin up (days): GLM: 1095; GOTM: 1095; DYRESM: 1095
-#> 
-#> ── Configuration ──
-#> 
-#> • Model: glm_aed and gotm_wet
-#> • Path: Not set
-#> • Model controls: Present
-#> • Use biogeochemical model:
-#> ┌ Model Configuration ─────────────────────────────────────────┐
-#> │       Model              Physical         Biogeochemical     │
-#> │ ---                                                          │
-#> │       DY-CD               Absent              Absent         │
-#> │      GLM-AED             Present              Absent         │
-#> │      GOTM-WET            Present              Absent         │
-#> └──────────────────────────────────────────────────────────────┘
-#> 
-#> ── Observations ──
-#> 
-#> • Lake: Present; Level: Absent
-#> 
-#> ── Input ──
-#> 
-#> • Initial profile: Present; Initial depth: 5.798m
-#> • Hypsograph: Present (n=33)
-#> • Meteo: Present; Use longwave: TRUE; Kw: 1.07594936708861
-#> 
-#> ── Inflows ──
-#> 
-#> • Number of inflows: 4; Names: NZS3064126, NZS3064187, NZS3064153, precip
-#> • Scaling factors: DY-CD: 1; GLM-AED: 1; GOTM-WET: 1
-#> 
-#> ── Outflows ──
-#> 
-#> • Number of outflows: 1; Names: wbal; Elevations:
-#> • Scaling factors: DY-CD: 1; GLM-AED: 1; GOTM-WET: 1
-#> 
-#> ── Water Balance ──
-#> 
-#> • Method: 2; Use: obs
-#> • Modelled: Absent; Water balance: Present
-#> 
-#> ── Parameters ──
-#> 
-#> • Number of parameters: 0
-#> 
-#> ── Output ──
-#> 
-#> • DY-CD: 0
-#> • GLM-AED: 0
-#> • GOTM-WET: 0
-#> • Variables: 0
-#> None
+#> DY-CD:    
+#> GLM-AED:  
+#> GOTM-WET:
 ```
 
 You can plot the lake hypsograph from the Aeme object using the
-[`plot_hyps()`](https://limnotrack.com/reference/plot_hyps.html)
+[`plot_hyps()`](https://limnotrack.com/AEME/reference/plot_hyps.html)
 function.
 
 ``` r

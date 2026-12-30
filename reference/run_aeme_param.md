@@ -14,9 +14,7 @@ run_aeme_param(
   na_value = 999,
   return_nc = FALSE,
   return_aeme = FALSE,
-  parallel = FALSE,
-  verbose = FALSE,
-  timeout = Inf
+  parallel = FALSE
 )
 ```
 
@@ -24,7 +22,7 @@ run_aeme_param(
 
 - aeme:
 
-  Aeme object.
+  aeme; object.
 
 - param:
 
@@ -33,19 +31,16 @@ run_aeme_param(
 
 - model:
 
-  character vector; models to use. One or more of `"dy_cd"`,
-  `"glm_aed"`, `"gotm_wet"`. Defaults to all models if not found in
-  `aeme`.
+  vector; of models to be used. Can be \`dy_cd\`, \`glm_aed\`,
+  \`gotm_wet\`.
 
 - path:
 
-  character; directory where input files are located. Defaults to the
-  path stored in `aeme`, or the current working directory if not set.
+  filepath; where input files are located relative to \`config\`.
 
 - model_controls:
 
-  data.frame; model configuration, typically loaded via
-  [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html).
+  dataframe; of configuration loaded from "model_controls.csv".
 
 - na_value:
 
@@ -62,15 +57,6 @@ run_aeme_param(
 - parallel:
 
   logical; run models in parallel. Defaults to FALSE.
-
-- verbose:
-
-  logical; print model output to console. Defaults to FALSE.
-
-- timeout:
-
-  Timeout for the process, in seconds, or as a `difftime` object. If it
-  is not finished before this, it will be killed.
 
 ## Value
 
