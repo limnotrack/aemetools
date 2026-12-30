@@ -27,7 +27,7 @@
 #' is used to restart from a previous calibration.
 #'
 #' @importFrom parallel stopCluster clusterExport parLapply makeCluster
-#' detectCores
+#'  detectCores
 #' @importFrom utils write.csv write.table
 #' @importFrom stats runif
 #' @importFrom FME Latinhyper
@@ -77,7 +77,7 @@ calib_aeme <- function(aeme, path = ".", param, model, model_controls = NULL,
       suppressMessages(
         var_indices <- run_and_fit(aeme = aeme, param = param,
                                    model = m, path = path,
-                                   FUN_list = FUN_list, 
+                                   FUN_list = FUN_list,
                                    model_controls = model_controls,
                                    vars_sim = vars_sim, weights = weights,
                                    return_indices = TRUE,

@@ -17,15 +17,15 @@ plot_ensemble(
 )
 }
 \arguments{
-\item{aeme}{aeme; object.}
+\item{aeme}{Aeme object.}
 
 \item{model}{character vector; model(s) to plot. If missing, all models
 in the Aeme object will be plotted.}
 
 \item{var_sim}{string; of variable to plot}
 
-\item{depth}{numeric; depth of the variable to extract. Default is NULL. If
-NULL, the variable profiles are extracted.}
+\item{depth}{numeric; depth of the variable to extract, referenced to
+\code{depth_ref}. Default is NULL. If NULL, the variable profiles are extracted.}
 
 \item{conf_int}{numeric; confidence interval to plot when \code{type = "ribbon"}.
 Default is 0.95.}

@@ -17,7 +17,7 @@ run_aeme_ensemble(
 )
 }
 \arguments{
-\item{aeme}{aeme; object.}
+\item{aeme}{Aeme object.}
 
 \item{model}{string; for which model to calibrate. Only one model can be
 passed. Options are c("dy_cd", "glm_aed" and "gotm_wet").}
@@ -27,7 +27,8 @@ passed. Options are c("dy_cd", "glm_aed" and "gotm_wet").}
 \item{dist}{character; distribution to sample from. Default is "norm". Other
 options are "unif".}
 
-\item{path}{filepath; where input files are located relative to `config`.}
+\item{path}{character; directory where input files are located. Defaults to
+the path stored in \code{aeme}, or the current working directory if not set.}
 
 \item{parallel}{logical; whether to run in parallel. Default is FALSE.}
 
@@ -40,7 +41,9 @@ the function will use the parameters from the aeme object.}
 \item{na_value}{numeric; value to use for NA values. Default is 999.}
 }
 \value{
-an `aeme` object with model output loaded.
+Depends on \code{return_type} -- an \code{aeme} object with model output
+loaded (\code{"aeme"}), the raw \code{processx::run()} result(s) (\code{"exec_result"}),
+a list with both (\code{"both"}), or \code{NULL} invisibly (\code{"none"}).
 }
 \description{
 Run a parameter ensemble
