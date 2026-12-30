@@ -35,8 +35,8 @@ plot_ensemble(
 
 - depth:
 
-  numeric; depth of the variable to extract. Default is NULL. If NULL,
-  the variable profiles are extracted.
+  numeric; depth of the variable to extract, referenced to `depth_ref`.
+  Default is NULL. If NULL, the variable profiles are extracted.
 
 - conf_int:
 

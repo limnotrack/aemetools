@@ -55,7 +55,7 @@ run_and_fit(
 - model_controls:
 
   data.frame; model configuration, typically loaded via
-  [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html).
+  [`get_model_controls()`](https://limnotrack.com/AEME/reference/get_model_controls.html).
 
 - FUN_list:
 

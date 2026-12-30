@@ -9,12 +9,12 @@ your computer to run quicker.
 ``` r
 sa_aeme(
   aeme,
-  model,
+  path = ".",
   param,
-  FUN_list,
-  path,
+  model,
   model_controls = NULL,
-  ctrl,
+  FUN_list = NULL,
+  ctrl = NULL,
   param_df = NULL
 )
 ```
@@ -25,16 +25,25 @@ sa_aeme(
 
   Aeme object.
 
-- model:
+- path:
 
-  character vector; models to use. One or more of `"dy_cd"`,
-  `"glm_aed"`, `"gotm_wet"`. Defaults to all models if not found in
-  `aeme`.
+  character; directory where input files are located. Defaults to the
+  path stored in `aeme`, or the current working directory if not set.
 
 - param:
 
   dataframe; of parameters read in from a csv file. Requires the columns
   c("model", "file", "name", "value", "min", "max", "log")
+
+- model:
+
+  string; for which model to calibrate. Only one model can be passed.
+  Options are c("dy_cd", "glm_aed" and "gotm_wet").
+
+- model_controls:
+
+  data.frame; model configuration, typically loaded via
+  [`get_model_controls()`](https://limnotrack.com/AEME/reference/get_model_controls.html).
 
 - FUN_list:
 
@@ -42,21 +51,13 @@ sa_aeme(
   Funtions are of the form `function(df)` which will be used to
   calculate model fit. If NULL, uses mean absolute error (MAE).
 
-- path:
-
-  character; directory where input files are located. Defaults to the
-  path stored in `aeme`, or the current working directory if not set.
-
-- model_controls:
-
-  data.frame; model configuration, typically loaded via
-  [`get_model_controls()`](https://limnotrack.com/reference/get_model_controls.html).
-
 - ctrl:
 
   list; of controls for sensitivity analysis function created using the
-  [`create_control`](create_control.md) function. See
-  [create_control](create_control.md) for more details.
+  [`create_control`](https://limnotrack.github.io/aemetools/reference/create_control.md)
+  function. See
+  [create_control](https://limnotrack.github.io/aemetools/reference/create_control.md)
+  for more details.
 
 - param_df:
 
@@ -89,7 +90,7 @@ if (FALSE) { # \dontrun{
                                     use_bgc = FALSE)
 
   # Load parameters
-  data("aeme_parameters", package = "AEME")
+  utils::data("aeme_parameters", package = "AEME")
   param <- aeme_parameters |>
     dplyr::filter(file != "wdr")
 
