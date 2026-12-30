@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/limnotrack/aemetools/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/limnotrack/aemetools/blob/v0.1.0/DESCRIPTION)
 
 Moore T, McBride C (2026). *aemetools: Tools to expand the Aquatic
 Ecosystem Model Ensemble Package*. R package version 0.1.0,

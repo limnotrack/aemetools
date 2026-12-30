@@ -76,9 +76,9 @@ years <- 2021
 vars <- c("MET_tmpair", "MET_pprain")
 
 met <- get_era5_isimip_point(lon, lat, years, vars)
-#> INFO [2026-12-30 18:32:29] job submitted
-#> INFO [2026-12-30 18:32:29] downloading
-#> INFO [2026-12-30 18:32:30] extracting
+#> INFO [2026-12-30 19:40:33] job submitted
+#> INFO [2026-12-30 19:40:33] downloading
+#> INFO [2026-12-30 19:40:33] extracting
 summary(met)
 #>       Date              MET_tmpair      MET_pprain      
 #>  Min.   :2021-01-01   Min.   :19.08   Min.   : 0.06125  
@@ -119,7 +119,7 @@ library(osmdata)
 osm_data <- opq(bbox = "Sumatra, Indonesia") |> 
   add_osm_feature(key = "name:en", value = "Lake Toba", value_exact = FALSE) |> 
   osmdata_sf()
-#> Waiting 14.9994900226593 seconds
+#> Waiting 14.99946808815 seconds
 
 # Extract lake polygon
 toba <- osm_data$osm_multipolygons |> 
